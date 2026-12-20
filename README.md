@@ -1,21 +1,21 @@
 # TECHNOSWORD AI
 
-A Persian-first, responsive starter interface for the TECHNOSWORD AI creative studio.
+Persian-first responsive creative studio. The GitHub Pages frontend remains static; the optional API backend is in `backend/`.
 
-## Included in this first version
-- RTL Persian interface with a seven-language selector (Persian, English, Arabic, Spanish, French, German, Japanese)
-- Creative studio sections for character design, images, GIF/animation, video, music, game design, websites, and coding
-- A prompt workspace with basic client-side interaction
+## Frontend
+- GitHub Pages URL: https://ben0394yamin-ux.github.io/TECHNOSWORD-AI/
+- The browser-local lightweight text model remains available.
+- Account and real image-generation controls call the backend only when `config.js` contains the deployed Worker URL.
 
-## Run locally
-Open `index.html` in a browser.
+## Backend (free-tier starter)
+See [backend/README.md](backend/README.md). It includes D1 schema, a Cloudflare Worker, username/password accounts, server-side daily generation quota, chat-history API routes, and FLUX.1 Schnell image generation.
 
-## Publish with GitHub Pages
-1. Open the repository **Settings**.
-2. Select **Pages** in the sidebar.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Choose branch `main` and folder `/(root)`, then save.
-5. After GitHub Pages finishes publishing, its URL will appear in the Pages section.
+The backend is **not deployed yet**. It requires a free Cloudflare account, a D1 database, deploying `backend/worker.js`, and setting `window.TECHNOSWORD_API_URL` in `config.js`. No secret token belongs in frontend code.
 
-## Important
-This is the initial front-end prototype. The interface does not yet generate images, video, music, GIFs, games, or AI responses. Those capabilities require backend services and securely configured API connections. Never put private API keys in browser code or commit them to this repository.
+## Honest capability status
+- Working in the frontend: responsive UI, language selector, local browser text model (device-dependent), Aparat search/embed interface.
+- Backend code prepared but not live: account signup/login, quota enforcement, conversation/message storage, real AI image generation.
+- Not yet connected: AI video generation, AI music generation, external account integrations (Google, Apple, ChatGPT, PlayStation, Xbox, Steam, Spotify, Aparat publishing).
+- Free service limits apply. Cloudflare Workers AI has a shared daily free allocation; it cannot guarantee 100 images for every user. D1 storage is finite and is not unlimited.
+
+Never commit API keys, passwords, or private credentials. Do not collect unnecessary personal information, especially from children.
