@@ -71,8 +71,10 @@ export default {
     if (!/^[\p{L}\p{N}_-]{3,24}$/u.test(username)) return json({error:"نام کاربری باید ۳ تا ۲۴ نویسه و فقط شامل حروف، عدد، _ یا - باشد."},400,headers);
     if (password.length<12 || password.length>128) return json({error:"گذرواژه باید حداقل ۱۲ نویسه داشته باشد."},400,headers);
     const id=randomId(16), salt=randomId(16), hash=await passwordHash(password,salt);
+    const existing=await env.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
+    if(existing) return json({error:"این نام کاربری قبلاً ثبت شده است."},409,headers);
     try { await env.DB.prepare("INSERT INTO users(id,username,password_hash,password_salt) VALUES(?,?,?,?)").bind(id,username,hash,salt).run(); }
-    catch { return json({error:"این نام کاربری قبلاً ثبت شده است."},409,headers); }
+    catch(error) { return json({error:"ساخت حساب به‌دلیل خطای پایگاه داده انجام نشد. لطفاً بعداً دوباره تلاش کن.",detail:String(error?.message||error)},500,headers); }
     const token=randomId(32), expiry=Math.floor(Date.now()/1000)+7*DAY;
     await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)").bind(await sha(token),id,expiry).run();
     return json({ok:true,token,user:{id,username},quota:{limit:100,used:0,remaining:100,day:today()}},201,headers);
