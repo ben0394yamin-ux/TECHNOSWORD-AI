@@ -1,31 +1,54 @@
-# TECHNOSWORD AI backend (free-tier starter)
+# TECHNOSWORD AI backend
 
-This backend is designed for the existing GitHub Pages frontend. It adds username/password accounts, server-side daily generation quota, chat-history storage, and real image generation.
+این پوشه شامل API سرور برای حساب رایگان، سهمیهٔ روزانه، تاریخچهٔ گفت‌وگو و تولید واقعی تصویر است.
 
-## Important limits
-- Cloudflare Workers Free currently includes 100,000 Worker requests/day; Workers AI includes 10,000 Neurons/day. These are shared account limits, not 100 image generations per person guaranteed. Usage stops when the free provider allocation is exhausted. No paid upgrade is required or assumed.
-- The image route uses Cloudflare-hosted `@cf/black-forest-labs/flux-1-schnell`.
-- This does **not** provide AI video or AI music generation. There is no confirmed zero-cost unlimited video/music API in this project. Do not present storyboards, GIFs, slideshows, or synthesized tones as AI video/music generation.
-- The account is username/password based and does not include email verification or password recovery. Users must use a unique strong password. Do not collect children's real names, addresses, phone numbers, or other unnecessary personal information.
-- The current starter stores chat history and supports up to 100 conversations in the list response; storage is subject to D1 free-tier limits, so it is not literally unlimited.
+## وضعیت واقعی
+- کد Worker و ساختار پایگاه داده آماده است.
+- تا وقتی یک D1 Database و Worker در حساب Cloudflare ساخته و منتشر نشوند، حساب، تاریخچه و تولید تصویر در سایت فعال نمی‌شوند.
+- ویدئو و موسیقی هوش مصنوعی هنوز به موتور تولید واقعی متصل نیستند. هیچ سرویس رایگانِ تضمین‌شده و نامحدودی برای آن‌ها در این پروژه تأیید نشده است.
+- سقف داخلی برنامه ۱۰۰ عملیات برای هر حساب در روز است؛ سهمیهٔ Cloudflare AI جدا و مشترک بین کاربران است و ممکن است زودتر تمام شود.
+- ذخیره‌سازی نامحدود نیست؛ فضای D1 رایگان محدود است.
 
-## Deploy
-1. Create a free Cloudflare account (no paid plan).
-2. Install Wrangler on a computer: `npm install -g wrangler`, then `wrangler login`.
-3. From this folder, create a D1 database: `wrangler d1 create technosword-ai`.
-4. Copy the returned database ID into `wrangler.toml`.
-5. Apply schema: `wrangler d1 execute technosword-ai --file=./schema.sql`.
-6. Deploy: `wrangler deploy`.
-7. Set the deployed Worker URL as `window.TECHNOSWORD_API_URL` in the frontend's `config.js`.
-8. Test `/health`, then create a test account and verify signup, login, quota, and image generation.
+## راه‌اندازی از لپ‌تاپ با GitHub Actions
 
-Never put a Cloudflare API token in the frontend or Git repository. The Worker uses a Cloudflare AI binding, not a browser-visible API key.
+### ۱) ساخت پایگاه داده
+1. وارد داشبورد رایگان Cloudflare شو.
+2. از بخش Storage & databases → D1 SQL Database یک دیتابیس با نام دقیق technosword-ai بساز.
+3. شناسهٔ Database ID را کپی کن.
 
-## Routes
-- `POST /api/signup` — username + password (12+ characters)
-- `POST /api/login`, `POST /api/logout`, `GET /api/me`
-- `POST /api/image` — real FLUX image generation; consumes one daily unit
-- `GET/POST /api/conversations`, `PUT /api/conversations/:id/title`
-- `GET/POST /api/conversations/:id/messages`
+### ۲) ساخت API Token
+در Cloudflare از My Profile → API Tokens → Create Token یک توکن با دسترسی‌های لازم بساز:
+- Account / Workers Scripts / Edit
+- Account / D1 / Edit
+- Account / Workers AI / Read (اگر در فهرست دسترسی‌ها نمایش داده شد)
 
-Before public launch, add automated abuse/rate-limit protection, password reset/recovery, moderation, retention controls, and a tested account deletion flow.
+توکن را فقط در GitHub Secrets ذخیره کن؛ آن را در چت، کد سایت یا فایل مخزن قرار نده.
+
+### ۳) افزودن سه GitHub Secrets
+در مخزن GitHub برو به Settings → Secrets and variables → Actions → New repository secret و این سه مقدار را اضافه کن:
+- CLOUDFLARE_API_TOKEN — توکن مرحلهٔ قبل
+- CLOUDFLARE_ACCOUNT_ID — شناسهٔ حساب Cloudflare
+- CLOUDFLARE_D1_DATABASE_ID — شناسهٔ D1 ساخته‌شده
+
+### ۴) اجرای انتشار
+در GitHub به Actions → Deploy TECHNOSWORD AI API → Run workflow برو و اجرا کن. Workflow ابتدا schema پایگاه داده را اعمال می‌کند و سپس Worker را منتشر می‌کند.
+
+### ۵) اتصال سایت به API
+پس از اجرای موفق، آدرس Worker معمولاً به شکل زیر است:
+https://technosword-ai-api.<your-workers-subdomain>.workers.dev
+
+این آدرس را در فایل ریشهٔ config.js به‌جای رشتهٔ خالی قرار بده:
+window.TECHNOSWORD_API_URL = "https://technosword-ai-api.YOUR-SUBDOMAIN.workers.dev";
+
+سپس تغییر config.js را commit کن و سایت را با Ctrl+Shift+R باز کن. قبل از استفادهٔ عمومی، آدرس /health را باز کن و باید JSON با ok:true ببینی.
+
+## مسیرها
+- POST /api/signup و POST /api/login
+- POST /api/logout و GET /api/me
+- POST /api/image — تولید تصویر با مدل FLUX از Cloudflare Workers AI
+- GET/POST /api/conversations
+- GET/POST /api/conversations/:id/messages
+- PUT /api/conversations/:id/title
+
+## نکات امنیتی پیش از دعوت عمومی
+این نسخه starter است، نه محصول آمادهٔ استفادهٔ گسترده توسط کودکان. پیش از انتشار عمومی باید محدودسازی تلاش‌های ورود و ثبت‌نام، بازیابی امن گذرواژه، حذف حساب و داده، سیاست نگهداری داده، گزارش/مدیریت سوءاستفاده و آزمون امنیتی اضافه و بررسی شوند. اطلاعات واقعی کودکان مانند نام کامل، نشانی، شماره تلفن یا مدرسه را جمع‌آوری نکن.
