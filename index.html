@@ -313,6 +313,13 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
     try{const data=await api('/api/me');showAccount({user:data.user,quota:data.quota});}
     catch(e){apiToken='';sessionStorage.removeItem('tsai_token');accountStatus.textContent=e.message;accountQuota.textContent='برای مشاهده سهمیه وارد حساب شو.';}
   }
+  const accountCreateButton=document.querySelector('#accountPreviewForm button[type="submit"]');
+  const accountLoginButton=document.getElementById('accountLogin');
+  if(!apiBase){
+    accountCreateButton.disabled=true;
+    accountLoginButton.disabled=true;
+    accountStatus.textContent='ثبت‌نام و ورود هنوز فعال نیست: سرور حساب‌ها منتشر نشده و نشانی API در config.js تنظیم نشده است. این فرم فعلاً حساب جعلی یا محلی نمی‌سازد.';
+  }
   document.getElementById('accountPreviewForm').addEventListener('submit',async e=>{
     e.preventDefault();
     const username=document.getElementById('accountName').value.trim();
@@ -340,7 +347,7 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
     try{
       await api('/api/account','DELETE');
       apiToken='';activeUser=null;sessionStorage.removeItem('tsai_token');
-      currentConversationId=null;conversations=[];savedMessageCount=0;history=[];
+      currentConversationId=null;conversations=[];savedMessageCount=0;window.TSAI_CHAT.setHistory([]);
       document.getElementById('chatLog').innerHTML='<div class="chat-empty">حساب حذف شد. می‌توانی همچنان از چت عمومی استفاده کنی.</div>';
       document.getElementById('accountLogout').hidden=true;document.getElementById('accountDelete').hidden=true;
       imageButton.disabled=true;accountQuota.textContent='سهمیهٔ امروز: برای مشاهده وارد حساب شو.';
