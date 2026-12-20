@@ -142,6 +142,7 @@ function addMessage(role,content){
   const body=document.createElement('span'); body.textContent=content;
   item.append(who,body); chatLog.append(item); chatLog.scrollTop=chatLog.scrollHeight; return body;
 }
+window.TSAI_CHAT={getHistory:()=>history,setHistory:items=>{history=items;},addMessage};
 async function startAI(){
   if(generator||loading)return;
   loading=true;startButton.disabled=true;
@@ -238,8 +239,8 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
   function readLocalConversations(){try{const v=JSON.parse(localStorage.getItem(LOCAL_KEY)||'[]');return Array.isArray(v)?v:[]}catch{return []}}
   function writeLocalConversations(items){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(items));return true}catch(e){accountStatus.textContent='فضای ذخیره‌سازی مرورگر پر شده یا در دسترس نیست؛ گفت‌وگو را کوتاه‌تر کن.';return false}}
   function renderConversationList(){conversations=readLocalConversations();const s=document.getElementById('conversationSelect');s.innerHTML='<option value="">گفت‌وگوهای ذخیره‌شده روی این دستگاه</option>';conversations.slice().reverse().forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.title;s.append(o)})}
-  function persistActiveLocalConversation(){if(!currentConversationId||!currentConversationId.startsWith('local:')||!history.length)return;const a=readLocalConversations();const x=a.find(v=>v.id===currentConversationId);if(!x)return;x.messages=history.slice();x.updatedAt=Date.now();if(writeLocalConversations(a)){renderConversationList();document.getElementById('conversationSelect').value=currentConversationId}}
-  document.addEventListener('tsai:history-updated',persistActiveLocalConversation);
+  function persistActiveLocalConversation(){const messages=window.TSAI_CHAT.getHistory();if(!currentConversationId||!currentConversationId.startsWith('local:')||!messages.length)return;const a=readLocalConversations();const x=a.find(v=>v.id===currentConversationId);if(!x)return;x.messages=messages.slice();x.updatedAt=Date.now();if(writeLocalConversations(a)){renderConversationList();document.getElementById('conversationSelect').value=currentConversationId}}
+  document.addEventListener('tsai:history-updated',()=>persistActiveLocalConversation());
   document.addEventListener('tsai:new-chat',()=>{persistActiveLocalConversation();currentConversationId=null;savedMessageCount=0});
   renderConversationList();
   const accountStatus=document.getElementById('accountStatus');
@@ -258,16 +259,17 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
   async function loadConversationList(){renderConversationList();}
   async function saveNewMessages(){persistActiveLocalConversation();}
   async function saveConversation(){
-    if(!history.length){accountStatus.textContent='هنوز پیامی برای ذخیره وجود ندارد.';return;}
+    const currentHistory=window.TSAI_CHAT.getHistory();
+    if(!currentHistory.length){accountStatus.textContent='هنوز پیامی برای ذخیره وجود ندارد.';return;}
     const items=readLocalConversations();
     if(!currentConversationId||!currentConversationId.startsWith('local:')){
       currentConversationId='local:'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-      const first=history.find(x=>x.role==='user')?.content||'گفت‌وگوی تازه';
-      items.push({id:currentConversationId,title:first.slice(0,48)||'گفت‌وگوی تازه',messages:history.slice(),updatedAt:Date.now()});
+      const first=currentHistory.find(x=>x.role==='user')?.content||'گفت‌وگوی تازه';
+      items.push({id:currentConversationId,title:first.slice(0,48)||'گفت‌وگوی تازه',messages:currentHistory.slice(),updatedAt:Date.now()});
     }else{
       const item=items.find(x=>x.id===currentConversationId);
-      if(item){item.messages=history.slice();item.updatedAt=Date.now();}
-      else items.push({id:currentConversationId,title:'گفت‌وگوی تازه',messages:history.slice(),updatedAt:Date.now()});
+      if(item){item.messages=currentHistory.slice();item.updatedAt=Date.now();}
+      else items.push({id:currentConversationId,title:'گفت‌وگوی تازه',messages:currentHistory.slice(),updatedAt:Date.now()});
     }
     if(!writeLocalConversations(items))return;
     renderConversationList();document.getElementById('conversationSelect').value=currentConversationId;
@@ -277,9 +279,9 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
     const id=document.getElementById('conversationSelect').value;if(!id)return;
     const item=readLocalConversations().find(x=>x.id===id);
     if(!item){accountStatus.textContent='این گفت‌وگو در حافظهٔ مرورگر پیدا نشد.';return;}
-    currentConversationId=id;history=(item.messages||[]).map(x=>({role:x.role,content:x.content}));savedMessageCount=history.length;
-    chatLog.innerHTML='';if(!history.length)chatLog.innerHTML='<div class="chat-empty">این گفت‌وگو هنوز پیامی ندارد.</div>';
-    history.forEach(msg=>addMessage(msg.role,msg.content));
+    currentConversationId=id;const messages=(item.messages||[]).map(x=>({role:x.role,content:x.content}));window.TSAI_CHAT.setHistory(messages);savedMessageCount=messages.length;
+    chatLog.innerHTML='';if(!messages.length)chatLog.innerHTML='<div class="chat-empty">این گفت‌وگو هنوز پیامی ندارد.</div>';
+    messages.forEach(msg=>window.TSAI_CHAT.addMessage(msg.role,msg.content));
     accountStatus.textContent='گفت‌وگوی ذخیره‌شده از همین دستگاه باز شد.';
   }
   async function renameConversation(){
