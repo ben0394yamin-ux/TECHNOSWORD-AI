@@ -51,8 +51,8 @@ const statusBox=document.getElementById('status');
 const chatLog=document.getElementById('chatLog');
 const startButton=document.getElementById('startAI');
 const sendButton=document.getElementById('send');
-let engine=null, loading=false, history=[];
-const modelId='Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
+let generator=null, loading=false, history=[];
+const modelId='onnx-community/Qwen2.5-0.5B-Instruct';
 function setStatus(message){statusBox.textContent=message}
 function addMessage(role,content){
   const empty=chatLog.querySelector('.chat-empty'); if(empty) empty.remove();
@@ -62,43 +62,48 @@ function addMessage(role,content){
   item.append(who,body); chatLog.append(item); chatLog.scrollTop=chatLog.scrollHeight; return body;
 }
 async function startAI(){
-  if(engine||loading)return;
-  if(!('gpu' in navigator)){setStatus('مرورگر فعلی WebGPU را پشتیبانی نمی‌کند. لطفاً آخرین نسخه Chrome را امتحان کن؛ اگر باز هم پشتیبانی نشد، این مدل روی این دستگاه اجرا نمی‌شود.');return}
-  loading=true;startButton.disabled=true;setStatus('در حال بررسی توان گرافیکی دستگاه…');
+  if(generator||loading)return;
+  loading=true;startButton.disabled=true;
+  setStatus('در حال آماده‌سازی نسخه سازگار با گوشی؛ این نسخه از پردازنده معمولی (CPU) استفاده می‌کند و به WebGPU نیاز ندارد…');
   try{
-    const adapter=await navigator.gpu.requestAdapter();
-    if(!adapter) throw new Error('مرورگر نتوانست به پردازنده گرافیکی دسترسی پیدا کند.');
-    setStatus('در حال دریافت موتور هوش مصنوعی و مدل '+modelId+' … بارگیری اول ممکن است چند دقیقه طول بکشد. صفحه را نبند.');
-    const webllm=await import('https://esm.run/@mlc-ai/web-llm');
-    engine=await webllm.CreateMLCEngine(modelId,{
-      initProgressCallback:(p)=>{
-        const percent=p.progress!=null?Math.round(p.progress*100):0;
-        setStatus('در حال آماده‌سازی مدل رایگان: '+percent+'٪ — '+(p.text||'لطفاً صبر کن…'));
+    const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+    env.allowLocalModels=false;
+    env.useBrowserCache=true;
+    generator=await pipeline('text-generation',modelId,{
+      device:'wasm',
+      dtype:'q4',
+      progress_callback:(p)=>{
+        const percent=p.progress!=null?Math.round(p.progress):0;
+        const file=p.file||p.name||'مدل هوش مصنوعی';
+        setStatus('در حال بارگیری رایگان روی گوشی: '+percent+'٪ — '+file+'؛ لطفاً صفحه را باز نگه دار.');
       }
     });
-    setStatus('هوش مصنوعی آماده است! حالا ایده‌ات را بنویس و ارسال کن.');
+    setStatus('هوش مصنوعی آماده است! مدل روی پردازنده گوشی اجرا می‌شود. حالا ایده‌ات را بنویس.');
     promptBox.disabled=false;sendButton.disabled=false;startButton.textContent='هوش مصنوعی فعال است';
     promptBox.focus();
   }catch(err){
-    engine=null;startButton.disabled=false;
-    setStatus('راه‌اندازی انجام نشد: '+(err?.message||String(err))+' — اینترنت، فضای خالی و پشتیبانی WebGPU را بررسی کن و دوباره تلاش کن.');
+    generator=null;startButton.disabled=false;
+    setStatus('راه‌اندازی انجام نشد: '+(err?.message||String(err))+' — اینترنت را بررسی کن و فضای خالی کافی داشته باش. این مدل از CPU استفاده می‌کند و نیازی به WebGPU ندارد.');
   }finally{loading=false}
 }
 async function sendMessage(){
-  const text=promptBox.value.trim();if(!text||!engine||sendButton.disabled)return;
+  const text=promptBox.value.trim();if(!text||!generator||sendButton.disabled)return;
   promptBox.value='';history.push({role:'user',content:text});addMessage('user',text);
   sendButton.disabled=true;promptBox.disabled=true;
-  const answerNode=addMessage('assistant','');
+  const answerNode=addMessage('assistant','در حال فکر کردن…');
   try{
     const messages=[
       {role:'system',content:'تو TECHNOSWORD AI هستی؛ یک دستیار خلاق، صمیمی و دقیق. با کاربر فارسی‌زبان به فارسی پاسخ بده، مگر اینکه زبان دیگری بخواهد. در طراحی شخصیت، بازی، وب‌سایت، کدنویسی، داستان و ایده‌پردازی کمک کن. صادق باش: ادعا نکن که تصویر، ویدئو یا موسیقی را واقعاً ساخته‌ای؛ اگر ابزار تولید در دسترس نیست، خروجی متنی مانند طرح، سناریو یا کد ارائه کن. پاسخ‌ها را روشن و کاربردی نگه دار.'},
-      ...history.slice(-12)
+      ...history.slice(-8)
     ];
-    const stream=await engine.chat.completions.create({messages,stream:true,temperature:0.7,max_tokens:420});
-    let answer='';
-    for await(const chunk of stream){const part=chunk.choices?.[0]?.delta?.content||'';answer+=part;answerNode.textContent=answer;chatLog.scrollTop=chatLog.scrollHeight}
-    if(!answer)answer='پاسخی دریافت نشد؛ دوباره تلاش کن.';
+    const output=await generator(messages,{max_new_tokens:220,do_sample:true,temperature:0.7});
+    const generated=output?.[0]?.generated_text;
+    let answer=Array.isArray(generated)?(generated.at(-1)?.content||''):String(generated||'');
+    if(answer===String(generated)) answer=answer.slice(messages.map(m=>m.content).join('').length).trim()||answer;
+    answer=answer.trim()||'پاسخی دریافت نشد؛ دوباره تلاش کن.';
+    answerNode.textContent=answer;
     history.push({role:'assistant',content:answer});
+    chatLog.scrollTop=chatLog.scrollHeight;
   }catch(err){answerNode.textContent='خطا در پاسخ‌گویی: '+(err?.message||String(err))}
   finally{sendButton.disabled=false;promptBox.disabled=false;promptBox.focus()}
 }
