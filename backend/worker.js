@@ -64,7 +64,9 @@ export default {
    if (path==="/health") return json({ok:true,service:"TECHNOSWORD AI API",features:["free-account","daily-generation-quota","chat-history","image-generation"]},200,headers);
 
    if (path==="/api/signup" && request.method==="POST") {
+    if(await rateLimited(request,env,"signup")) return json({error:"تعداد تلاش‌های ثبت‌نام زیاد است؛ یک ساعت دیگر دوباره امتحان کن."},429,headers);
     const data=await body(request), username=String(data?.username||"").trim(), password=String(data?.password||"");
+    if (!data) return json({error:"درخواست نامعتبر یا بیش از حد بزرگ است."},400,headers);
     if (!/^[\p{L}\p{N}_-]{3,24}$/u.test(username)) return json({error:"نام کاربری باید ۳ تا ۲۴ نویسه و فقط شامل حروف، عدد، _ یا - باشد."},400,headers);
     if (password.length<12 || password.length>128) return json({error:"گذرواژه باید حداقل ۱۲ نویسه داشته باشد."},400,headers);
     const id=randomId(16), salt=randomId(16), hash=await passwordHash(password,salt);
