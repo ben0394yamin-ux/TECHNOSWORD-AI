@@ -44,7 +44,7 @@ window.TECHNOSWORD_API_URL = "https://technosword-ai-api.YOUR-SUBDOMAIN.workers.
 
 ## مسیرها
 - POST /api/signup و POST /api/login
-- POST /api/logout و GET /api/me
+- POST /api/logout و GET /api/me و DELETE /api/account (حذف دائمی حساب و داده‌های وابسته)
 - POST /api/image — تولید تصویر با مدل FLUX از Cloudflare Workers AI
 - GET/POST /api/conversations
 - GET/POST /api/conversations/:id/messages
