@@ -58,7 +58,14 @@ button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
 <article class="tool"><div class="ico">💻</div><h3>دستیار برنامه‌نویسی</h3><p>کمک در نوشتن، توضیح و اصلاح کد.</p></article>
 <article class="tool"><div class="ico">✨</div><h3>آزمایشگاه ایده‌ها</h3><p>ترکیب متن، تصویر و خلاقیت برای پروژه‌های جدید.</p></article>
 </div></section>
-<section class="workspace" id="studio"><h2>میز کار هوشمند TECHNOSWORD AI</h2><p>دستیار هوشمند رایگان در مرورگر خودت اجرا می‌شود؛ برای شروع، مدل را یک‌بار بارگیری کن.</p><div class="ai-status" id="status" role="status">آماده‌سازی نشده است. برای فعال‌سازی، دکمه زیر را بزن. بارگیری اولیه ممکن است زمان‌بر و حجیم باشد.</div><div class="actions"><button class="primary" id="startAI">فعال‌سازی هوش مصنوعی رایگان</button><button class="secondary" id="clearChat">گفت‌وگوی جدید</button></div><div class="chat-log" id="chatLog" aria-live="polite"><div class="chat-empty">بعد از فعال‌سازی مدل، اینجا می‌توانی با TECHNOSWORD AI گفت‌وگو کنی.</div></div><textarea class="prompt" id="prompt" placeholder="مثلاً: یک شخصیت رباتی با زره آبی و شمشیر انرژی طراحی کن..." disabled></textarea><div class="actions"><button class="primary" id="send" disabled>ارسال پیام</button><span class="small-note">مدل روی دستگاه خودت اجرا می‌شود؛ پیام‌ها به API پولی ارسال نمی‌شوند.</span></div><div class="notice">این نسخه فقط دستیار متنی است. ساخت واقعی تصویر، ویدئو و موسیقی هنوز به ابزارهای جداگانه نیاز دارد. سازگاری به پشتیبانی مرورگر از WebGPU و حافظه دستگاه بستگی دارد.</div></section>
+<section class="workspace" id="studio"><h2>میز کار هوشمند TECHNOSWORD AI</h2><p>دستیار هوشمند رایگان در مرورگر خودت اجرا می‌شود؛ برای شروع، مدل را یک‌بار بارگیری کن.</p><div class="ai-status" id="status" role="status">آماده‌سازی نشده است. برای فعال‌سازی، دکمه زیر را بزن. بارگیری اولیه ممکن است زمان‌بر و حجیم باشد.</div><div class="actions"><button class="primary" id="startAI">فعال‌سازی هوش مصنوعی رایگان</button><button class="secondary" id="clearChat">گفت‌وگوی جدید</button></div><div class="chat-log" id="chatLog" aria-live="polite"><div class="chat-empty">بعد از فعال‌سازی مدل، اینجا می‌توانی با TECHNOSWORD AI گفت‌وگو کنی.</div></div>
+<div class="actions" id="historyControls">
+  <button class="secondary" id="saveConversation" type="button">ذخیرهٔ گفت‌وگو در حساب</button>
+  <select id="conversationSelect" aria-label="گفت‌وگوهای ذخیره‌شده"><option value="">گفت‌وگوهای ذخیره‌شده</option></select>
+  <button class="secondary" id="loadConversation" type="button">بازکردن</button>
+  <input id="conversationTitle" placeholder="نام جدید گفت‌وگو" aria-label="نام جدید گفت‌وگو" style="background:#080f1e;border:1px solid #2a3c5e;border-radius:10px;color:var(--text);padding:10px;min-width:160px">
+  <button class="secondary" id="renameConversation" type="button">تغییر نام</button>
+</div><textarea class="prompt" id="prompt" placeholder="مثلاً: یک شخصیت رباتی با زره آبی و شمشیر انرژی طراحی کن..." disabled></textarea><div class="actions"><button class="primary" id="send" disabled>ارسال پیام</button><span class="small-note">مدل روی دستگاه خودت اجرا می‌شود؛ پیام‌ها به API پولی ارسال نمی‌شوند.</span></div><div class="notice">این نسخه فقط دستیار متنی است. ساخت واقعی تصویر، ویدئو و موسیقی هنوز به ابزارهای جداگانه نیاز دارد. سازگاری به پشتیبانی مرورگر از WebGPU و حافظه دستگاه بستگی دارد.</div></section>
 
 <section class="account-panel" id="account">
   <h2>حساب رایگان TECHNOSWORD AI</h2>
@@ -177,6 +184,7 @@ async function sendMessage(){
     answerNode.textContent=answer;
     history.push({role:'assistant',content:answer});
     chatLog.scrollTop=chatLog.scrollHeight;
+    if(currentConversationId) saveNewMessages().catch(e=>accountStatus.textContent='ذخیرهٔ تاریخچه ناموفق بود: '+e.message);
   }catch(err){answerNode.textContent='خطا در پاسخ‌گویی: '+(err?.message||String(err))}
   finally{sendButton.disabled=false;promptBox.disabled=false;promptBox.focus()}
 }
@@ -222,6 +230,9 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
   let apiBase=String(window.TECHNOSWORD_API_URL||''); while(apiBase.endsWith('/')) apiBase=apiBase.slice(0,-1);
   let apiToken=sessionStorage.getItem('tsai_token')||'';
   let activeUser=null;
+  let currentConversationId=null;
+  let conversations=[];
+  let savedMessageCount=0;
   const accountStatus=document.getElementById('accountStatus');
   const accountQuota=document.getElementById('accountQuota');
   const imageStatus=document.getElementById('imageStatus');
@@ -235,6 +246,57 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
     if(!response.ok) throw new Error(data.error||('خطای سرور '+response.status));
     return data;
   }
+  async function loadConversationList(){
+    if(!apiToken)return;
+    try{
+      const data=await api('/api/conversations');
+      conversations=data.items||[];
+      const select=document.getElementById('conversationSelect');
+      select.innerHTML='<option value="">گفت‌وگوهای ذخیره‌شده</option>';
+      conversations.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.title;select.append(option)});
+    }catch(err){accountStatus.textContent='بارگذاری تاریخچه ناموفق بود: '+err.message;}
+  }
+  async function saveNewMessages(){
+    if(!currentConversationId||!apiToken)return;
+    while(savedMessageCount<history.length){
+      const msg=history[savedMessageCount];
+      await api('/api/conversations/'+currentConversationId+'/messages','POST',msg);
+      savedMessageCount++;
+    }
+    await loadConversationList();
+  }
+  async function saveConversation(){
+    if(!apiToken){accountStatus.textContent='برای ذخیرهٔ تاریخچه ابتدا وارد حساب شو.';return;}
+    if(!history.length){accountStatus.textContent='هنوز پیامی برای ذخیره وجود ندارد.';return;}
+    if(!currentConversationId){
+      const first=history.find(x=>x.role==='user')?.content||'گفت‌وگوی تازه';
+      const data=await api('/api/conversations','POST',{title:first.slice(0,48)});
+      currentConversationId=data.id;savedMessageCount=0;
+    }
+    await saveNewMessages();
+    accountStatus.textContent='گفت‌وگو در حساب ذخیره شد.';
+  }
+  async function openConversation(){
+    const id=document.getElementById('conversationSelect').value;
+    if(!id)return;
+    const data=await api('/api/conversations/'+id+'/messages');
+    currentConversationId=id;history=(data.items||[]).map(x=>({role:x.role,content:x.content}));savedMessageCount=history.length;
+    chatLog.innerHTML='';
+    if(!history.length)chatLog.innerHTML='<div class="chat-empty">این گفت‌وگو هنوز پیامی ندارد.</div>';
+    history.forEach(msg=>addMessage(msg.role,msg.content));
+  }
+  async function renameConversation(){
+    if(!currentConversationId){accountStatus.textContent='اول یک گفت‌وگوی ذخیره‌شده را باز کن.';return;}
+    const title=document.getElementById('conversationTitle').value.trim();
+    if(!title){accountStatus.textContent='نام جدید را وارد کن.';return;}
+    await api('/api/conversations/'+currentConversationId+'/title','PUT',{title});
+    accountStatus.textContent='نام گفت‌وگو تغییر کرد.';
+    await loadConversationList();
+    document.getElementById('conversationSelect').value=currentConversationId;
+  }
+  document.getElementById('saveConversation').addEventListener('click',()=>saveConversation().catch(e=>accountStatus.textContent=e.message));
+  document.getElementById('loadConversation').addEventListener('click',()=>openConversation().catch(e=>accountStatus.textContent=e.message));
+  document.getElementById('renameConversation').addEventListener('click',()=>renameConversation().catch(e=>accountStatus.textContent=e.message));
   function showAccount(data){
     activeUser=data.user;
     apiToken=data.token||apiToken;
@@ -244,6 +306,7 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
     accountQuota.textContent='سهمیهٔ امروز: '+(q.used??0)+' از ۱۰۰ مصرف شده؛ '+(q.remaining??100)+' باقی مانده.';
     document.getElementById('accountLogout').hidden=false;
     imageButton.disabled=false;
+    loadConversationList();
   }
   async function refreshAccount(){
     if(!apiToken) return;
@@ -268,6 +331,7 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
   document.getElementById('accountLogout').addEventListener('click',async()=>{
     try{await api('/api/logout','POST',{});}catch{}
     apiToken='';activeUser=null;sessionStorage.removeItem('tsai_token');
+    currentConversationId=null;conversations=[];savedMessageCount=0;
     accountStatus.textContent='از حساب خارج شدی.';accountQuota.textContent='برای مشاهده سهمیه وارد حساب شو.';
     document.getElementById('accountLogout').hidden=true;imageButton.disabled=true;
   });
