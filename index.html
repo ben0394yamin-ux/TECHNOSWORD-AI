@@ -119,7 +119,7 @@ button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
     <li>این نسخه به حافظه گوشی، مخاطبین، پیامک‌ها، عکس‌ها یا فایل‌های دستگاه دسترسی نمی‌گیرد و آن‌ها را اسکن نمی‌کند.</li>
     <li>چت متنی فعلی در مرورگر اجرا می‌شود. اگر تولید تصویر را فعال کنی، توضیح تصویر برای ساخت آن به سرویس Cloudflare AI فرستاده می‌شود؛ اطلاعات شخصی وارد نکن.</li>
     <li>برای بارگیری کد و فایل‌های مدل، مرورگر به CDN و مخزن مدل متصل می‌شود. این اتصال برای دریافت نرم‌افزار و وزن‌های مدل است، نه برای خواندن اطلاعات شخصی دستگاه.</li>
-    <li>گفت‌وگو به‌صورت پیش‌فرض در حافظه همین صفحه می‌ماند. فقط اگر وارد حساب شوی و «ذخیرهٔ گفت‌وگو در حساب» را بزنی، پیام‌ها در پایگاه دادهٔ سرویس backend ذخیره می‌شوند؛ با «گفت‌وگوی جدید» نشست جاری پاک می‌شود. فضای ذخیره‌سازی طرح رایگان محدود است و نامحدود نیست.</li>
+    <li>گفت‌وگوها تا وقتی دکمهٔ «ذخیره روی همین دستگاه» را نزنی، فقط در حافظهٔ موقت صفحه هستند. با ذخیره، متن گفت‌وگو در حافظهٔ مرورگر همین دستگاه می‌ماند؛ با پاک‌کردن داده‌های سایت یا مرورگر ممکن است حذف شود و بین دستگاه‌ها همگام نمی‌شود. فضای مرورگر محدود است.</li>
     <li>اگر در آینده قابلیت اتصال حافظه، فایل یا حساب اضافه شود، باید پیش‌فرض خاموش باشد و برای هر نوع دسترسی، اجازه روشن و جداگانه از خود کاربر گرفته شود؛ اجازه هر زمان قابل لغو است.</li>
   </ul>
   <p id="privacyFooter">این نسخه هنوز قابلیت خواندن حافظه یا فایل‌های شخصی را ندارد؛ بنابراین هیچ دسترسی پنهانی برای فعال‌کردن وجود ندارد.</p>
@@ -185,14 +185,14 @@ async function sendMessage(){
     answerNode.textContent=answer;
     history.push({role:'assistant',content:answer});
     chatLog.scrollTop=chatLog.scrollHeight;
-    if(currentConversationId) saveNewMessages().catch(e=>accountStatus.textContent='ذخیرهٔ تاریخچه ناموفق بود: '+e.message);
+    document.dispatchEvent(new CustomEvent('tsai:history-updated',{detail:{history}}));
   }catch(err){answerNode.textContent='خطا در پاسخ‌گویی: '+(err?.message||String(err))}
   finally{sendButton.disabled=false;promptBox.disabled=false;promptBox.focus()}
 }
 startButton.addEventListener('click',startAI);
 sendButton.addEventListener('click',sendMessage);
 promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
-document.getElementById('clearChat').addEventListener('click',()=>{history=[];currentConversationId=null;savedMessageCount=0;document.getElementById('conversationSelect').value='';chatLog.innerHTML='<div class="chat-empty">گفت‌وگوی تازه آماده است. پیام جدیدت را بنویس.</div>'});
+document.getElementById('clearChat').addEventListener('click',()=>{history=[];document.dispatchEvent(new Event('tsai:new-chat'));document.getElementById('conversationSelect').value='';chatLog.innerHTML='<div class="chat-empty">گفت‌وگوی تازه آماده است. پیام جدیدت را بنویس.</div>'});
 const copy={fa:['ایده‌هایت را به','واقعیت تبدیل کن','به استودیوی TECHNOSWORD AI خوش آمدی؛ فضای یکپارچه‌ای برای طراحی، ساخت، کدنویسی و خلق دنیاهای تازه.'],en:['Turn your ideas into','reality','Welcome to TECHNOSWORD AI — one creative space for designing, building, coding, and imagining new worlds.'],ar:['حوّل أفكارك إلى','واقع','مرحباً بك في TECHNOSWORD AI، مساحة إبداعية للتصميم والبناء والبرمجة وابتكار عوالم جديدة.'],es:['Convierte tus ideas en','realidad','Bienvenido a TECHNOSWORD AI: un espacio creativo para diseñar, crear, programar e imaginar nuevos mundos.'],fr:['Transforme tes idées en','réalité','Bienvenue dans TECHNOSWORD AI, un espace créatif pour concevoir, créer, coder et imaginer de nouveaux mondes.'],de:['Verwandle Ideen in','Realität','Willkommen bei TECHNOSWORD AI – einem kreativen Ort zum Gestalten, Entwickeln, Programmieren und Erfinden.'],ja:['アイデアを','現実に','TECHNOSWORD AIへようこそ。デザイン、制作、コーディング、新しい世界の創造をひとつの場所で。']};
 document.getElementById('lang').addEventListener('change',e=>{const l=e.target.value,c=copy[l];document.querySelector('.hero h1').innerHTML=c[0]+' <span class="gradient">'+c[1]+'</span>';document.querySelector('.hero p').textContent=c[2];document.documentElement.lang=l;document.documentElement.dir=l==='fa'||l==='ar'?'rtl':'ltr';const privacyCopy={
 fa:['حریم خصوصی: محافظت پیش‌فرض فعال','سپر حریم خصوصی TECHNOSWORD AI','همه ابزارهای عمومی سایت برای استفاده در دسترس‌اند؛ اما دسترسی به اطلاعات شخصی کاربران به‌صورت پیش‌فرض خاموش است.',['این نسخه به حافظه گوشی، مخاطبین، پیامک‌ها، عکس‌ها یا فایل‌های دستگاه دسترسی نمی‌گیرد و آن‌ها را اسکن نمی‌کند.','چت متنی فعلی در مرورگر اجرا می‌شود. تولید تصویر پس از فعال‌سازی، توضیح تصویر را به سرویس Cloudflare AI می‌فرستد؛ اطلاعات شخصی وارد نکن.','برای بارگیری کد و فایل‌های مدل، مرورگر به CDN و مخزن مدل متصل می‌شود. این اتصال برای دریافت نرم‌افزار و وزن‌های مدل است، نه برای خواندن اطلاعات شخصی دستگاه.','گفت‌وگو در حافظه موقت همین صفحه نگه داشته می‌شود. دکمه «گفت‌وگوی جدید» تاریخچه همین نشست را پاک می‌کند؛ ممکن است فایل‌های مدل در حافظه نهان مرورگر باقی بمانند.','اگر در آینده قابلیت اتصال حافظه، فایل یا حساب اضافه شود، باید پیش‌فرض خاموش باشد و برای هر نوع دسترسی، اجازه روشن و جداگانه از خود کاربر گرفته شود؛ اجازه هر زمان قابل لغو است.'],'این نسخه هنوز قابلیت خواندن حافظه یا فایل‌های شخصی را ندارد؛ بنابراین هیچ دسترسی پنهانی برای فعال‌کردن وجود ندارد.'],
@@ -234,6 +234,14 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
   let currentConversationId=null;
   let conversations=[];
   let savedMessageCount=0;
+  const LOCAL_KEY='technosword_ai_conversations_v1';
+  function readLocalConversations(){try{const v=JSON.parse(localStorage.getItem(LOCAL_KEY)||'[]');return Array.isArray(v)?v:[]}catch{return []}}
+  function writeLocalConversations(items){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(items));return true}catch(e){accountStatus.textContent='فضای ذخیره‌سازی مرورگر پر شده یا در دسترس نیست؛ گفت‌وگو را کوتاه‌تر کن.';return false}}
+  function renderConversationList(){conversations=readLocalConversations();const s=document.getElementById('conversationSelect');s.innerHTML='<option value="">گفت‌وگوهای ذخیره‌شده روی این دستگاه</option>';conversations.slice().reverse().forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.title;s.append(o)})}
+  function persistActiveLocalConversation(){if(!currentConversationId||!currentConversationId.startsWith('local:')||!history.length)return;const a=readLocalConversations();const x=a.find(v=>v.id===currentConversationId);if(!x)return;x.messages=history.slice();x.updatedAt=Date.now();if(writeLocalConversations(a)){renderConversationList();document.getElementById('conversationSelect').value=currentConversationId}}
+  document.addEventListener('tsai:history-updated',persistActiveLocalConversation);
+  document.addEventListener('tsai:new-chat',()=>{persistActiveLocalConversation();currentConversationId=null;savedMessageCount=0});
+  renderConversationList();
   const accountStatus=document.getElementById('accountStatus');
   const accountQuota=document.getElementById('accountQuota');
   const imageStatus=document.getElementById('imageStatus');
@@ -247,57 +255,45 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
     if(!response.ok) throw new Error(data.error||('خطای سرور '+response.status));
     return data;
   }
-  async function loadConversationList(){
-    if(!apiToken)return;
-    try{
-      const data=await api('/api/conversations');
-      conversations=data.items||[];
-      const select=document.getElementById('conversationSelect');
-      select.innerHTML='<option value="">گفت‌وگوهای ذخیره‌شده</option>';
-      conversations.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.title;select.append(option)});
-    }catch(err){accountStatus.textContent='بارگذاری تاریخچه ناموفق بود: '+err.message;}
-  }
-  async function saveNewMessages(){
-    if(!currentConversationId||!apiToken)return;
-    while(savedMessageCount<history.length){
-      const msg=history[savedMessageCount];
-      await api('/api/conversations/'+currentConversationId+'/messages','POST',msg);
-      savedMessageCount++;
-    }
-    await loadConversationList();
-  }
+  async function loadConversationList(){renderConversationList();}
+  async function saveNewMessages(){persistActiveLocalConversation();}
   async function saveConversation(){
-    if(!apiToken){accountStatus.textContent='برای ذخیرهٔ تاریخچه ابتدا وارد حساب شو.';return;}
     if(!history.length){accountStatus.textContent='هنوز پیامی برای ذخیره وجود ندارد.';return;}
-    if(!currentConversationId){
+    const items=readLocalConversations();
+    if(!currentConversationId||!currentConversationId.startsWith('local:')){
+      currentConversationId='local:'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
       const first=history.find(x=>x.role==='user')?.content||'گفت‌وگوی تازه';
-      const data=await api('/api/conversations','POST',{title:first.slice(0,48)});
-      currentConversationId=data.id;savedMessageCount=0;
+      items.push({id:currentConversationId,title:first.slice(0,48)||'گفت‌وگوی تازه',messages:history.slice(),updatedAt:Date.now()});
+    }else{
+      const item=items.find(x=>x.id===currentConversationId);
+      if(item){item.messages=history.slice();item.updatedAt=Date.now();}
+      else items.push({id:currentConversationId,title:'گفت‌وگوی تازه',messages:history.slice(),updatedAt:Date.now()});
     }
-    await saveNewMessages();
-    accountStatus.textContent='گفت‌وگو در حساب ذخیره شد.';
+    if(!writeLocalConversations(items))return;
+    renderConversationList();document.getElementById('conversationSelect').value=currentConversationId;
+    accountStatus.textContent='گفت‌وگو روی همین دستگاه ذخیره شد؛ برای بازکردن آن از فهرست استفاده کن.';
   }
   async function openConversation(){
-    const id=document.getElementById('conversationSelect').value;
-    if(!id)return;
-    const data=await api('/api/conversations/'+id+'/messages');
-    currentConversationId=id;history=(data.items||[]).map(x=>({role:x.role,content:x.content}));savedMessageCount=history.length;
-    chatLog.innerHTML='';
-    if(!history.length)chatLog.innerHTML='<div class="chat-empty">این گفت‌وگو هنوز پیامی ندارد.</div>';
+    const id=document.getElementById('conversationSelect').value;if(!id)return;
+    const item=readLocalConversations().find(x=>x.id===id);
+    if(!item){accountStatus.textContent='این گفت‌وگو در حافظهٔ مرورگر پیدا نشد.';return;}
+    currentConversationId=id;history=(item.messages||[]).map(x=>({role:x.role,content:x.content}));savedMessageCount=history.length;
+    chatLog.innerHTML='';if(!history.length)chatLog.innerHTML='<div class="chat-empty">این گفت‌وگو هنوز پیامی ندارد.</div>';
     history.forEach(msg=>addMessage(msg.role,msg.content));
+    accountStatus.textContent='گفت‌وگوی ذخیره‌شده از همین دستگاه باز شد.';
   }
   async function renameConversation(){
-    if(!currentConversationId){accountStatus.textContent='اول یک گفت‌وگوی ذخیره‌شده را باز کن.';return;}
-    const title=document.getElementById('conversationTitle').value.trim();
-    if(!title){accountStatus.textContent='نام جدید را وارد کن.';return;}
-    await api('/api/conversations/'+currentConversationId+'/title','PUT',{title});
-    accountStatus.textContent='نام گفت‌وگو تغییر کرد.';
-    await loadConversationList();
-    document.getElementById('conversationSelect').value=currentConversationId;
+    const id=document.getElementById('conversationSelect').value||currentConversationId;
+    if(!id){accountStatus.textContent='اول یک گفت‌وگوی ذخیره‌شده را انتخاب کن.';return;}
+    const title=document.getElementById('conversationTitle').value.trim();if(!title){accountStatus.textContent='نام جدید را وارد کن.';return;}
+    const items=readLocalConversations();const item=items.find(x=>x.id===id);
+    if(!item){accountStatus.textContent='گفت‌وگوی موردنظر پیدا نشد.';return;}
+    item.title=title.slice(0,80);if(!writeLocalConversations(items))return;
+    currentConversationId=id;renderConversationList();document.getElementById('conversationSelect').value=id;
+    accountStatus.textContent='نام گفت‌وگو روی همین دستگاه تغییر کرد.';
   }
-  document.getElementById('saveConversation').addEventListener('click',()=>saveConversation().catch(e=>accountStatus.textContent=e.message));
-  document.getElementById('loadConversation').addEventListener('click',()=>openConversation().catch(e=>accountStatus.textContent=e.message));
-  document.getElementById('renameConversation').addEventListener('click',()=>renameConversation().catch(e=>accountStatus.textContent=e.message));
+  document.getElementById('saveConversation').textContent='ذخیره روی همین دستگاه';
+  document.getElementById('conversationSelect').setAttribute('aria-label','گفت‌وگوهای ذخیره‌شده روی همین دستگاه');
   function showAccount(data){
     activeUser=data.user;
     apiToken=data.token||apiToken;
