@@ -219,7 +219,7 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
   lang.addEventListener('change',applyKorean);
   if(initial==='ko'){lang.value='ko';lang.dispatchEvent(new Event('change'))}
   else if(initial==='ja'||initial==='fa'||initial==='en'||initial==='ar'||initial==='es'||initial==='fr'||initial==='de'){lang.value=initial;lang.dispatchEvent(new Event('change'))}
-  const apiBase=(window.TECHNOSWORD_API_URL||'').replace(/\\/$/,'');
+  let apiBase=String(window.TECHNOSWORD_API_URL||''); while(apiBase.endsWith('/')) apiBase=apiBase.slice(0,-1);
   let apiToken=sessionStorage.getItem('tsai_token')||'';
   let activeUser=null;
   const accountStatus=document.getElementById('accountStatus');
