@@ -77,6 +77,7 @@ button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
     <button class="primary" type="submit">ساخت حساب رایگان</button>
     <button class="secondary" id="accountLogin" type="button">ورود به حساب</button>
     <button class="secondary" id="accountLogout" type="button" hidden>خروج از حساب</button>
+    <button class="secondary" id="accountDelete" type="button" hidden>حذف کامل حساب و داده‌ها</button>
   </form>
   <div class="feature-note" id="accountStatus" role="status">اتصال حساب پس از راه‌اندازی backend فعال می‌شود. از گذرواژهٔ منحصربه‌فرد استفاده کن؛ ایمیل یا اطلاعات شخصی لازم نیست.</div>
   <div class="quota-line" id="accountQuota" aria-live="polite">سهمیهٔ امروز: برای مشاهده وارد حساب شو.</div>
@@ -305,6 +306,7 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
     accountStatus.textContent='وارد شدی: '+(activeUser?.username||'کاربر')+' — حساب رایگان فعال است.';
     accountQuota.textContent='سهمیهٔ امروز: '+(q.used??0)+' از ۱۰۰ مصرف شده؛ '+(q.remaining??100)+' باقی مانده.';
     document.getElementById('accountLogout').hidden=false;
+    document.getElementById('accountDelete').hidden=false;
     imageButton.disabled=false;
     loadConversationList();
   }
@@ -333,7 +335,19 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
     apiToken='';activeUser=null;sessionStorage.removeItem('tsai_token');
     currentConversationId=null;conversations=[];savedMessageCount=0;
     accountStatus.textContent='از حساب خارج شدی.';accountQuota.textContent='برای مشاهده سهمیه وارد حساب شو.';
-    document.getElementById('accountLogout').hidden=true;imageButton.disabled=true;
+    document.getElementById('accountLogout').hidden=true;document.getElementById('accountDelete').hidden=true;imageButton.disabled=true;
+  });
+  document.getElementById('accountDelete').addEventListener('click',async()=>{
+    if(!apiToken || !confirm('حساب و تمام گفت‌وگوهای ذخیره‌شده‌ات برای همیشه حذف شوند؟ این کار برگشت‌پذیر نیست.')) return;
+    try{
+      await api('/api/account','DELETE');
+      apiToken='';activeUser=null;sessionStorage.removeItem('tsai_token');
+      currentConversationId=null;conversations=[];savedMessageCount=0;history=[];
+      document.getElementById('chatLog').innerHTML='<div class="chat-empty">حساب حذف شد. می‌توانی همچنان از چت عمومی استفاده کنی.</div>';
+      document.getElementById('accountLogout').hidden=true;document.getElementById('accountDelete').hidden=true;
+      imageButton.disabled=true;accountQuota.textContent='سهمیهٔ امروز: برای مشاهده وارد حساب شو.';
+      accountStatus.textContent='حساب و داده‌های وابسته حذف شدند.';
+    }catch(err){accountStatus.textContent='حذف حساب ناموفق بود: '+err.message;}
   });
   imageButton.disabled=true;
   imageButton.addEventListener('click',async()=>{
