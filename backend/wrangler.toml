@@ -9,7 +9,6 @@ binding = "AI"
 binding = "DB"
 database_name = "technosword-ai"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
-migrations_dir = "migrations"
 
 [vars]
 ALLOWED_ORIGIN = "https://ben0394yamin-ux.github.io"
