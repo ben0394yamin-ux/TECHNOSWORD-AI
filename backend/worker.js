@@ -1,0 +1,146 @@
+const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
+const DAY = 86400;
+const encoder = new TextEncoder();
+
+function json(data, status=200, headers={}) {
+  return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...headers } });
+}
+function cors(request, env) {
+  const origin = request.headers.get("Origin") || "";
+  const allowed = env.ALLOWED_ORIGIN || "https://ben0394yamin-ux.github.io";
+  if (origin !== allowed) return {};
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type,Authorization",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+function b64(bytes) {
+  let s=""; for (const b of new Uint8Array(bytes)) s+=String.fromCharCode(b);
+  return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+async function sha(text) {
+  return b64(await crypto.subtle.digest("SHA-256", encoder.encode(text)));
+}
+async function passwordHash(password, salt) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({ name:"PBKDF2", salt:encoder.encode(salt), iterations:150000, hash:"SHA-256" }, key, 256));
+}
+function randomId(bytes=24) {
+  const a=crypto.getRandomValues(new Uint8Array(bytes)); return b64(a);
+}
+async function body(request) {
+  const value=await request.json().catch(()=>null);
+  return value && typeof value==="object" ? value : null;
+}
+async function auth(request, env) {
+  const header=request.headers.get("Authorization")||"";
+  const token=header.startsWith("Bearer ")?header.slice(7):"";
+  if (!token || token.length>200) return null;
+  const row=await env.DB.prepare("SELECT users.id, users.username FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?").bind(await sha(token),Math.floor(Date.now()/1000)).first();
+  return row||null;
+}
+function today() { return new Date().toISOString().slice(0,10); }
+
+export default {
+ async fetch(request, env) {
+  const headers=cors(request,env);
+  if (request.method==="OPTIONS") return new Response(null,{status:204,headers});
+  const url=new URL(request.url), path=url.pathname.replace(/\/+$/,"")||"/";
+  try {
+   if (path==="/health") return json({ok:true,service:"TECHNOSWORD AI API",features:["free-account","daily-generation-quota","chat-history","image-generation"]},200,headers);
+
+   if (path==="/api/signup" && request.method==="POST") {
+    const data=await body(request), username=String(data?.username||"").trim(), password=String(data?.password||"");
+    if (!/^[\p{L}\p{N}_-]{3,24}$/u.test(username)) return json({error:"نام کاربری باید ۳ تا ۲۴ نویسه و فقط شامل حروف، عدد، _ یا - باشد."},400,headers);
+    if (password.length<12 || password.length>128) return json({error:"گذرواژه باید حداقل ۱۲ نویسه داشته باشد."},400,headers);
+    const id=randomId(16), salt=randomId(16), hash=await passwordHash(password,salt);
+    try { await env.DB.prepare("INSERT INTO users(id,username,password_hash,password_salt) VALUES(?,?,?,?)").bind(id,username,hash,salt).run(); }
+    catch { return json({error:"این نام کاربری قبلاً ثبت شده است."},409,headers); }
+    const token=randomId(32), expiry=Math.floor(Date.now()/1000)+7*DAY;
+    await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)").bind(await sha(token),id,expiry).run();
+    return json({ok:true,token,user:{id,username},quota:{limit:100,used:0,remaining:100,day:today()}},201,headers);
+   }
+
+   if (path==="/api/login" && request.method==="POST") {
+    const data=await body(request), username=String(data?.username||"").trim(), password=String(data?.password||"");
+    const user=await env.DB.prepare("SELECT id,username,password_hash,password_salt FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
+    const candidate=user?await passwordHash(password,user.password_salt):"";
+    if (!user || candidate!==user.password_hash) return json({error:"نام کاربری یا گذرواژه درست نیست."},401,headers);
+    const token=randomId(32), expiry=Math.floor(Date.now()/1000)+7*DAY;
+    await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)").bind(await sha(token),user.id,expiry).run();
+    const usage=await env.DB.prepare("SELECT used FROM daily_usage WHERE user_id=? AND day=?").bind(user.id,today()).first();
+    const used=usage?.used||0;
+    return json({ok:true,token,user:{id:user.id,username:user.username},quota:{limit:100,used,remaining:100-used,day:today()}},200,headers);
+   }
+
+   const user=await auth(request,env);
+   if (path!=="/api/signup" && path!=="/api/login" && !user) return json({error:"برای ادامه وارد حساب رایگان شو."},401,headers);
+
+   if (path==="/api/logout" && request.method==="POST") {
+    const token=(request.headers.get("Authorization")||"").replace(/^Bearer /,"");
+    if(token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha(token)).run();
+    return json({ok:true},200,headers);
+   }
+   if (path==="/api/me" && request.method==="GET") {
+    const row=await env.DB.prepare("SELECT used FROM daily_usage WHERE user_id=? AND day=?").bind(user.id,today()).first();
+    const used=row?.used||0;
+    return json({user,quota:{limit:100,used,remaining:100-used,day:today()}},200,headers);
+   }
+   if (path==="/api/conversations" && request.method==="GET") {
+    const result=await env.DB.prepare("SELECT id,title,created_at,updated_at FROM conversations WHERE user_id=? ORDER BY updated_at DESC LIMIT 100").bind(user.id).all();
+    return json({items:result.results||[]},200,headers);
+   }
+   if (path==="/api/conversations" && request.method==="POST") {
+    const data=await body(request), id=randomId(16), title=String(data?.title||"گفت‌وگوی تازه").slice(0,80);
+    await env.DB.prepare("INSERT INTO conversations(id,user_id,title) VALUES(?,?,?)").bind(id,user.id,title).run();
+    return json({id,title},201,headers);
+   }
+   const titleMatch=path.match(/^\/api\/conversations\/([A-Za-z0-9_-]+)\/title$/);
+   if (titleMatch && request.method==="PUT") {
+    const data=await body(request), title=String(data?.title||"").trim().slice(0,80);
+    if(!title) return json({error:"عنوان نمی‌تواند خالی باشد."},400,headers);
+    const result=await env.DB.prepare("UPDATE conversations SET title=?,updated_at=datetime('now') WHERE id=? AND user_id=?").bind(title,titleMatch[1],user.id).run();
+    if(!result.meta.changes) return json({error:"گفت‌وگو پیدا نشد."},404,headers);
+    return json({ok:true,title},200,headers);
+   }
+   const messagesMatch=path.match(/^\/api\/conversations\/([A-Za-z0-9_-]+)\/messages$/);
+   if(messagesMatch && request.method==="GET") {
+    const owns=await env.DB.prepare("SELECT id FROM conversations WHERE id=? AND user_id=?").bind(messagesMatch[1],user.id).first();
+    if(!owns) return json({error:"گفت‌وگو پیدا نشد."},404,headers);
+    const result=await env.DB.prepare("SELECT id,role,content,created_at FROM messages WHERE conversation_id=? ORDER BY created_at ASC LIMIT 500").bind(messagesMatch[1]).all();
+    return json({items:result.results||[]},200,headers);
+   }
+   if(messagesMatch && request.method==="POST") {
+    const data=await body(request), role=data?.role, content=String(data?.content||"");
+    if(!["user","assistant"].includes(role)||!content.trim()||content.length>12000) return json({error:"پیام نامعتبر است."},400,headers);
+    const owns=await env.DB.prepare("SELECT id FROM conversations WHERE id=? AND user_id=?").bind(messagesMatch[1],user.id).first();
+    if(!owns) return json({error:"گفت‌وگو پیدا نشد."},404,headers);
+    await env.DB.prepare("INSERT INTO messages(id,conversation_id,role,content) VALUES(?,?,?,?)").bind(randomId(16),messagesMatch[1],role,content).run();
+    await env.DB.prepare("UPDATE conversations SET updated_at=datetime('now') WHERE id=?").bind(messagesMatch[1]).run();
+    return json({ok:true},201,headers);
+   }
+
+   if(path==="/api/image" && request.method==="POST") {
+    const data=await body(request), prompt=String(data?.prompt||"").trim();
+    if(!prompt||prompt.length>1800) return json({error:"توضیح تصویر باید بین ۱ تا ۱۸۰۰ نویسه باشد."},400,headers);
+    await env.DB.prepare("INSERT INTO daily_usage(user_id,day,used) VALUES(?,?,0) ON CONFLICT(user_id,day) DO NOTHING").bind(user.id,today()).run();
+    const reserved=await env.DB.prepare("UPDATE daily_usage SET used=used+1 WHERE user_id=? AND day=? AND used<100 RETURNING used").bind(user.id,today()).first();
+    if(!reserved) return json({error:"سهمیهٔ امروز تمام شده است. چت متنی همچنان در دسترس می‌ماند.",quota:{limit:100,remaining:0}},429,headers);
+    try {
+      const result=await env.AI.run("@cf/black-forest-labs/flux-1-schnell",{prompt,steps:4});
+      if(!result?.image) throw new Error("مدل تصویری خروجی معتبری نداد.");
+      return json({ok:true,image:"data:image/jpeg;base64,"+result.image,quota:{limit:100,used:reserved.used,remaining:100-reserved.used,day:today()}},200,headers);
+    } catch(error) {
+      await env.DB.prepare("UPDATE daily_usage SET used=MAX(0,used-1) WHERE user_id=? AND day=?").bind(user.id,today()).run();
+      return json({error:"تولید تصویر فعلاً ناموفق بود؛ سهمیه کسر نشد.",detail:String(error?.message||error)},502,headers);
+    }
+   }
+   return json({error:"مسیر پیدا نشد."},404,headers);
+  } catch(error) {
+   return json({error:"خطای داخلی سرویس.",detail:String(error?.message||error)},500,headers);
+  }
+ }
+};
