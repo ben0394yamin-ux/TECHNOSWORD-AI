@@ -49,7 +49,7 @@ jobs:
           inline = [s for s in parser.parts if s.strip()]
           if not inline:
               raise SystemExit("No inline JavaScript found in index.html")
-          Path("/tmp/technosword-inline.js").write_text("\\n".join(inline), encoding="utf-8")
+          Path("/tmp/technosword-inline.js").write_text("\n".join(inline), encoding="utf-8")
           print(f"Extracted {len(inline)} inline script(s)")
           PY
           node --check /tmp/technosword-inline.js
