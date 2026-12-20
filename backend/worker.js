@@ -36,7 +36,7 @@ async function body(request) {
   if(declared>20000) return null;
   const raw=await request.text();
   if(raw.length>20000) return null;
-  const value=JSON.parse(raw||"null");
+  const value=await Promise.resolve().then(()=>JSON.parse(raw||"null")).catch(()=>null);
   return value && typeof value==="object" ? value : null;
 }
 async function auth(request, env) {
@@ -50,6 +50,7 @@ function today() { return new Date().toISOString().slice(0,10); }
 async function rateLimited(request,env,key) {
   const ip=request.headers.get("CF-Connecting-IP")||"unknown";
   const bucket=Math.floor(Date.now()/3600000);
+  await env.DB.prepare("DELETE FROM rate_limits WHERE hour_bucket<?").bind(bucket-48).run();
   const digest=await sha(ip+"|"+key+"|"+bucket);
   const row=await env.DB.prepare("INSERT INTO rate_limits(bucket_key,hour_bucket,count) VALUES(?,?,1) ON CONFLICT(bucket_key,hour_bucket) DO UPDATE SET count=count+1 RETURNING count").bind(digest,bucket).first();
   return (row?.count||0)>12;
