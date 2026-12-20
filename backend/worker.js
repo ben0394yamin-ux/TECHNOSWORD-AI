@@ -11,7 +11,7 @@ function cors(request, env) {
   if (origin !== allowed) return {};
   return {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
+    "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type,Authorization",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
@@ -32,7 +32,11 @@ function randomId(bytes=24) {
   const a=crypto.getRandomValues(new Uint8Array(bytes)); return b64(a);
 }
 async function body(request) {
-  const value=await request.json().catch(()=>null);
+  const declared=Number(request.headers.get("Content-Length")||0);
+  if(declared>20000) return null;
+  const raw=await request.text();
+  if(raw.length>20000) return null;
+  const value=JSON.parse(raw||"null");
   return value && typeof value==="object" ? value : null;
 }
 async function auth(request, env) {
@@ -43,6 +47,13 @@ async function auth(request, env) {
   return row||null;
 }
 function today() { return new Date().toISOString().slice(0,10); }
+async function rateLimited(request,env,key) {
+  const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+  const bucket=Math.floor(Date.now()/3600000);
+  const digest=await sha(ip+"|"+key+"|"+bucket);
+  const row=await env.DB.prepare("INSERT INTO rate_limits(bucket_key,hour_bucket,count) VALUES(?,?,1) ON CONFLICT(bucket_key,hour_bucket) DO UPDATE SET count=count+1 RETURNING count").bind(digest,bucket).first();
+  return (row?.count||0)>12;
+}
 
 export default {
  async fetch(request, env) {
@@ -65,7 +76,9 @@ export default {
    }
 
    if (path==="/api/login" && request.method==="POST") {
+    if(await rateLimited(request,env,"login")) return json({error:"تعداد تلاش‌های ورود زیاد است؛ یک ساعت دیگر دوباره امتحان کن."},429,headers);
     const data=await body(request), username=String(data?.username||"").trim(), password=String(data?.password||"");
+    if (!data || username.length>24 || password.length<1 || password.length>128) return json({error:"درخواست ورود نامعتبر است."},400,headers);
     const user=await env.DB.prepare("SELECT id,username,password_hash,password_salt FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
     const candidate=user?await passwordHash(password,user.password_salt):"";
     if (!user || candidate!==user.password_hash) return json({error:"نام کاربری یا گذرواژه درست نیست."},401,headers);
@@ -83,6 +96,10 @@ export default {
     const token=(request.headers.get("Authorization")||"").replace(/^Bearer /,"");
     if(token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha(token)).run();
     return json({ok:true},200,headers);
+   }
+   if (path==="/api/account" && request.method==="DELETE") {
+    await env.DB.prepare("DELETE FROM users WHERE id=?").bind(user.id).run();
+    return json({ok:true,message:"حساب و داده‌های وابسته حذف شدند."},200,headers);
    }
    if (path==="/api/me" && request.method==="GET") {
     const row=await env.DB.prepare("SELECT used FROM daily_usage WHERE user_id=? AND day=?").bind(user.id,today()).first();
