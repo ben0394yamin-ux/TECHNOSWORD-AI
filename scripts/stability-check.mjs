@@ -29,7 +29,7 @@ for (const id of [
 assert.match(html, /role=["']status["']/, "User-facing operation status should be announced accessibly");
 assert.match(html, /catch\s*\(err\)/, "The frontend should handle failed operations");
 assert.match(html, /finally\s*\{/, "Async UI operations should restore controls in finally blocks");
-assert.match(html, /@huggingface\\/transformers@\d+\.\d+\.\d+/, "The model runtime dependency must be version-pinned");
+assert.match(html, /@huggingface\/transformers@\d+\.\d+\.\d+/, "The model runtime dependency must be version-pinned");
 assert.match(config, /TECHNOSWORD_API_URL/, "The frontend API configuration key must exist");
 
 for (const route of ["/health", "/api/signup", "/api/login", "/api/logout", "/api/me", "/api/account", "/api/conversations", "/api/image"]) {
