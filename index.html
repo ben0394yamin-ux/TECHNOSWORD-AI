@@ -27,6 +27,20 @@ footer{text-align:center;padding:25px;color:#7385a5;border-top:1px solid #ffffff
 .privacy-panel{margin-top:22px;background:#101b30;border:1px solid #315078;border-radius:18px;padding:18px;line-height:1.9}.privacy-panel h2{margin:0 0 8px;font-size:18px}.privacy-panel p,.privacy-panel li{color:#bdcbe2;font-size:13px}.privacy-panel ul{padding-right:22px}.privacy-label{display:inline-block;color:#8ff0c0;border:1px solid #28644e;background:#123328;border-radius:30px;padding:2px 10px;font-size:11px;margin-bottom:8px}
 button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:520px){.chat-message{max-width:100%}.chat-log{max-height:360px}}
+
+/* Account and Aparat additions */
+.account-panel,.aparat-panel{margin-top:22px;background:#101b30;border:1px solid #315078;border-radius:18px;padding:20px;line-height:1.9}
+.account-panel h2,.aparat-panel h2{margin:0 0 8px;font-size:19px}
+.account-panel p,.aparat-panel p{color:#bdcbe2;font-size:13px}
+.feature-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.feature-form input{min-width:0;background:#080f1e;border:1px solid #2a3c5e;border-radius:10px;color:var(--text);padding:12px}
+.feature-form button{grid-column:1/-1}
+.quota-line{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;color:#c5d6f2;font-size:13px}
+.aparat-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.aparat-row input{flex:1;min-width:180px;background:#080f1e;border:1px solid #2a3c5e;border-radius:10px;color:var(--text);padding:12px}
+.aparat-frame{width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:14px;margin-top:14px;background:#080f1e}
+.feature-note{margin-top:12px;padding:11px 13px;border-radius:10px;background:#17233a;color:#c3d2e9;font-size:12px}
+@media(max-width:520px){.feature-form{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -45,7 +59,33 @@ button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
 <article class="tool"><div class="ico">✨</div><h3>آزمایشگاه ایده‌ها</h3><p>ترکیب متن، تصویر و خلاقیت برای پروژه‌های جدید.</p></article>
 </div></section>
 <section class="workspace" id="studio"><h2>میز کار هوشمند TECHNOSWORD AI</h2><p>دستیار هوشمند رایگان در مرورگر خودت اجرا می‌شود؛ برای شروع، مدل را یک‌بار بارگیری کن.</p><div class="ai-status" id="status" role="status">آماده‌سازی نشده است. برای فعال‌سازی، دکمه زیر را بزن. بارگیری اولیه ممکن است زمان‌بر و حجیم باشد.</div><div class="actions"><button class="primary" id="startAI">فعال‌سازی هوش مصنوعی رایگان</button><button class="secondary" id="clearChat">گفت‌وگوی جدید</button></div><div class="chat-log" id="chatLog" aria-live="polite"><div class="chat-empty">بعد از فعال‌سازی مدل، اینجا می‌توانی با TECHNOSWORD AI گفت‌وگو کنی.</div></div><textarea class="prompt" id="prompt" placeholder="مثلاً: یک شخصیت رباتی با زره آبی و شمشیر انرژی طراحی کن..." disabled></textarea><div class="actions"><button class="primary" id="send" disabled>ارسال پیام</button><span class="small-note">مدل روی دستگاه خودت اجرا می‌شود؛ پیام‌ها به API پولی ارسال نمی‌شوند.</span></div><div class="notice">این نسخه فقط دستیار متنی است. ساخت واقعی تصویر، ویدئو و موسیقی هنوز به ابزارهای جداگانه نیاز دارد. سازگاری به پشتیبانی مرورگر از WebGPU و حافظه دستگاه بستگی دارد.</div></section>
-<section class="privacy-panel" id="privacy">
+
+<section class="account-panel" id="account">
+  <h2>حساب رایگان TECHNOSWORD AI</h2>
+  <p>هدف این بخش ثبت‌نام رایگان برای دسترسی به ابزارهای تولیدی است؛ هیچ پلن Pro یا پرداخت اجباری در نظر گرفته نشده است.</p>
+  <div class="quota-line"><strong>سهمیهٔ هدف: ۱۰۰ عملیات تولید در روز</strong><span>پس از پایان سهمیه، چت متنی همچنان رایگان می‌ماند.</span></div>
+  <form class="feature-form" id="accountPreviewForm">
+    <input id="accountName" autocomplete="nickname" placeholder="نام نمایشی" aria-label="نام نمایشی">
+    <input id="accountEmail" type="email" autocomplete="email" placeholder="ایمیل (برای نسخهٔ آینده)" aria-label="ایمیل">
+    <button class="primary" type="submit">بررسی ثبت‌نام رایگان</button>
+  </form>
+  <div class="feature-note" id="accountStatus" role="status">پیش‌نمایش رابط حساب کاربری است. ثبت‌نام واقعی، تأیید ایمیل/شماره و سهمیهٔ امن هنوز به سرور و پایگاه داده نیاز دارد؛ این فرم رمز عبور نمی‌خواهد و اطلاعات را ذخیره نمی‌کند.</div>
+</section>
+<section class="aparat-panel" id="aparat">
+  <h2>📺 مرکز ویدئوی آپارات</h2>
+  <p>ویدئوهای آپارات را می‌توان با شناسه یا نشانی ویدئو در همین صفحه پخش کرد. جست‌وجو در سایت آپارات انجام می‌شود.</p>
+  <div class="aparat-row">
+    <input id="aparatSearch" type="search" placeholder="جست‌وجوی ویدئو در آپارات..." aria-label="جست‌وجوی آپارات">
+    <button class="secondary" id="aparatSearchBtn" type="button">جست‌وجو در آپارات</button>
+  </div>
+  <div class="aparat-row">
+    <input id="aparatVideoId" type="text" placeholder="لینک ویدئو یا شناسه، مثلاً abc123" aria-label="لینک یا شناسه ویدئو">
+    <button class="primary" id="aparatPlayBtn" type="button">پخش در همین صفحه</button>
+  </div>
+  <iframe class="aparat-frame" id="aparatPlayer" title="پخش‌کنندهٔ آپارات" src="about:blank" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <div class="feature-note">اتصال مستقیم حساب آپارات، انتشار ویدئو و جست‌وجوی خودکار از API هنوز فعال نیست؛ برای این موارد باید API رسمی و مجوز امن در دسترس باشد. هرگز رمز حساب آپارات را در این سایت وارد نکن.</div>
+</section>
+\n<section class="privacy-panel" id="privacy">
   <span class="privacy-label" id="privacyLabel">حریم خصوصی: محافظت پیش‌فرض فعال</span>
   <h2 id="privacyTitle">سپر حریم خصوصی TECHNOSWORD AI</h2>
   <p id="privacyIntro">همه ابزارهای عمومی سایت برای استفاده در دسترس‌اند؛ اما دسترسی به اطلاعات شخصی کاربران به‌صورت پیش‌فرض خاموش است.</p>
@@ -135,5 +175,46 @@ fr:['Confidentialité : protection activée par défaut','Bouclier de confidenti
 de:['Datenschutz: Standardschutz ist aktiv','TECHNOSWORD AI Datenschutzschild','Alle öffentlichen Werkzeuge bleiben verfügbar. Der Zugriff auf persönliche Daten ist standardmäßig deaktiviert.',['Diese Version greift nicht auf Gerätespeicher, Kontakte, Nachrichten, Fotos oder Dateien zu und scannt sie nicht.','Der Assistent verarbeitet nur Text, den du in diesen Chat eingibst. Das Modell läuft lokal im Browser; deine Nachrichten werden nicht an eine KI-API gesendet.','Der Browser verbindet sich mit einem CDN und dem Modell-Repository, um Programmcode und Modelldateien herunterzuladen – nicht zum Auslesen persönlicher Daten.','Der Chatverlauf wird vorübergehend auf dieser Seite gehalten. „Neuer Chat“ löscht den Verlauf dieser Sitzung; Modelldateien können im Browsercache bleiben.','Falls künftig Speicher-, Datei- oder Kontoverbindungen hinzukommen, müssen sie standardmäßig deaktiviert sein und eine separate, ausdrückliche und widerrufbare Zustimmung erfordern.'],'Diese Version kann keine persönlichen Speicher oder Dateien lesen; es gibt keinen versteckten Zugriff zum Aktivieren.'],
 ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシーシールド','すべての公開ツールを利用できます。個人データへのアクセスは初期設定で無効です。',['このバージョンは端末のストレージ、連絡先、メッセージ、写真、ファイルにアクセスしたりスキャンしたりしません。','アシスタントはこのチャットに入力されたテキストだけを処理します。モデルはブラウザー内でローカル実行され、メッセージはAI APIに送信されません。','ブラウザーはコードとモデルファイルのダウンロードのためCDNとモデルリポジトリに接続します。個人データを読むためではありません。','チャット履歴はこのページ内に一時保存されます。「新しいチャット」でこのセッションの履歴を消去できます。モデルファイルはブラウザーのキャッシュに残る場合があります。','将来、メモリ・ファイル・アカウント連携を追加する場合は、初期設定で無効にし、アクセスごとに明確で個別かつ取り消し可能な同意を必要とします。'],'このバージョンは個人のメモリやファイルを読み取れません。有効化すべき隠れたアクセスはありません。']
 };const pc=privacyCopy[l]||privacyCopy.fa;document.getElementById('privacyLabel').textContent=pc[0];document.getElementById('privacyTitle').textContent=pc[1];document.getElementById('privacyIntro').textContent=pc[2];document.getElementById('privacyList').innerHTML='';pc[3].forEach(t=>{const li=document.createElement('li');li.textContent=t;document.getElementById('privacyList').append(li)});document.getElementById('privacyFooter').textContent=pc[4]});
+</script>
+
+<script>
+(function(){
+  const lang=document.getElementById('lang');
+  if(!lang)return;
+  const ko=document.createElement('option');ko.value='ko';ko.textContent='한국어';lang.append(ko);
+  const detected=(navigator.languages&&navigator.languages[0]||navigator.language||'fa').toLowerCase();
+  const initial=detected.startsWith('ja')?'ja':detected.startsWith('ko')?'ko':detected.startsWith('ar')?'ar':detected.startsWith('es')?'es':detected.startsWith('fr')?'fr':detected.startsWith('de')?'de':detected.startsWith('en')?'en':'fa';
+  const korean={title:'아이디어를',accent:'현실로',intro:'TECHNOSWORD AI에 오신 것을 환영합니다. 디자인, 제작, 코딩과 새로운 세계를 만드는 창작 공간입니다.',label:'개인정보 보호: 기본 보호 사용',privacyTitle:'TECHNOSWORD AI 개인정보 보호',privacyIntro:'공개 도구는 사용할 수 있으며 개인 데이터 접근은 기본적으로 꺼져 있습니다.',footer:'이 버전은 개인 메모리나 파일을 읽을 수 없습니다.'};
+  function applyKorean(){
+    if(lang.value!=='ko')return;
+    document.querySelector('.hero h1').innerHTML=korean.title+' <span class="gradient">'+korean.accent+'</span>';
+    document.querySelector('.hero p').textContent=korean.intro;
+    document.getElementById('privacyLabel').textContent=korean.label;
+    document.getElementById('privacyTitle').textContent=korean.privacyTitle;
+    document.getElementById('privacyIntro').textContent=korean.privacyIntro;
+    document.getElementById('privacyList').innerHTML='';
+    ['이 버전은 기기 저장공간, 연락처, 메시지, 사진 또는 파일에 접근하거나 이를 검사하지 않습니다.','도우미는 이 대화에 직접 입력한 텍스트만 처리합니다. 모델은 브라우저에서 로컬로 실행됩니다.','브라우저는 코드와 모델 파일을 다운로드하기 위해 CDN 및 모델 저장소에 연결됩니다.','대화 기록은 현재 페이지에 임시로 보관됩니다. 새 대화 버튼으로 이 세션의 기록을 지울 수 있습니다.','향후 계정이나 파일 연결이 추가되면 기본적으로 비활성화되고 각각 별도의 명시적 동의가 필요합니다.'].forEach(t=>{const li=document.createElement('li');li.textContent=t;document.getElementById('privacyList').append(li)});
+    document.getElementById('privacyFooter').textContent=korean.footer;
+    document.documentElement.lang='ko';document.documentElement.dir='ltr';
+  }
+  lang.addEventListener('change',applyKorean);
+  if(initial==='ko'){lang.value='ko';lang.dispatchEvent(new Event('change'))}
+  else if(initial==='ja'||initial==='fa'||initial==='en'||initial==='ar'||initial==='es'||initial==='fr'||initial==='de'){lang.value=initial;lang.dispatchEvent(new Event('change'))}
+  document.getElementById('accountPreviewForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const name=document.getElementById('accountName').value.trim(),email=document.getElementById('accountEmail').value.trim();
+    document.getElementById('accountStatus').textContent=name&&email?'رابط حساب آمادهٔ بررسی است، اما ثبت‌نام واقعی هنوز فعال نشده؛ برای امنیت، هیچ اطلاعاتی ذخیره یا ارسال نشد.':'لطفاً نام نمایشی و ایمیل را برای پیش‌نمایش وارد کن. اطلاعات ذخیره یا ارسال نمی‌شود.';
+  });
+  document.getElementById('aparatSearchBtn').addEventListener('click',()=>{
+    const q=document.getElementById('aparatSearch').value.trim();if(!q)return;
+    window.open('https://www.aparat.com/search?search='+encodeURIComponent(q),'_blank','noopener,noreferrer');
+  });
+  document.getElementById('aparatPlayBtn').addEventListener('click',()=>{
+    const raw=document.getElementById('aparatVideoId').value.trim();
+    const match=raw.match(/(?:aparat\.com\/(?:v\/|video\/video\/embed\/videohash\/))([A-Za-z0-9_-]+)/i)||raw.match(/^([A-Za-z0-9_-]{4,})$/);
+    if(!match){document.getElementById('aparatPlayer').src='about:blank';alert('لینک یا شناسهٔ معتبر ویدئوی آپارات را وارد کن.');return}
+    document.getElementById('aparatPlayer').src='https://www.aparat.com/video/video/embed/videohash/'+match[1]+'/vt/frame';
+  });
+})();
 </script>
 </body></html>
