@@ -133,7 +133,7 @@ const chatLog=document.getElementById('chatLog');
 const startButton=document.getElementById('startAI');
 const sendButton=document.getElementById('send');
 let generator=null, loading=false, history=[];
-const modelId='onnx-community/SmolLM2-135M-Instruct';
+const modelId='onnx-community/SmolLM2-135M-Instruct-ONNX-GQA';
 function setStatus(message){statusBox.textContent=message}
 function addMessage(role,content){
   const empty=chatLog.querySelector('.chat-empty'); if(empty) empty.remove();
@@ -146,26 +146,26 @@ window.TSAI_CHAT={getHistory:()=>history,setHistory:items=>{history=items;},addM
 async function startAI(){
   if(generator||loading)return;
   loading=true;startButton.disabled=true;
-  setStatus('در حال آماده‌سازی مدل بسیار سبک برای گوشی؛ از پردازنده معمولی (CPU) استفاده می‌کند و به WebGPU نیاز ندارد. لطفاً برنامه‌های اضافی را ببند و صفحه را باز نگه دار…');
+  setStatus('در حال آماده‌سازی مدل رایگان TECHNOSWORD AI با پردازنده معمولی (CPU)؛ لطفاً صفحه را باز نگه دار. بارگیری اول ممکن است چند دقیقه طول بکشد…');
   try{
     const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
     env.allowLocalModels=false;
     env.useBrowserCache=true;
+    env.backends.onnx.wasm.numThreads=2;
     generator=await pipeline('text-generation',modelId,{
       device:'wasm',
-      dtype:'q4',
       progress_callback:(p)=>{
         const percent=p.progress!=null?Math.round(p.progress):0;
         const file=p.file||p.name||'مدل هوش مصنوعی';
-        setStatus('در حال بارگیری رایگان روی گوشی: '+percent+'٪ — '+file+'؛ لطفاً صفحه را باز نگه دار.');
+        setStatus('در حال بارگیری رایگان روی رایانه: '+percent+'٪ — '+file+'؛ بارگیری اول ممکن است چند دقیقه طول بکشد.');
       }
     });
-    setStatus('مدل سبک آماده است! این نسخه برای کاهش فشار حافظه گوشی کوچک‌تر شده؛ ممکن است پاسخ‌هایش ساده‌تر باشند. حالا ایده‌ات را بنویس.');
+    setStatus('هوش مصنوعی رایگان آماده است! حالا می‌توانی پیام بنویسی.');
     promptBox.disabled=false;sendButton.disabled=false;startButton.textContent='هوش مصنوعی فعال است';
     promptBox.focus();
   }catch(err){
     generator=null;startButton.disabled=false;
-    setStatus('راه‌اندازی انجام نشد: '+(err?.message||String(err))+' — اینترنت را بررسی کن و فضای خالی کافی داشته باش. این مدل سبک از CPU استفاده می‌کند و نیازی به WebGPU ندارد. اگر تب دوباره بسته شد، دستگاه احتمالاً توان اجرای مدل محلی را ندارد.');
+    setStatus('راه‌اندازی انجام نشد: '+(err?.message||String(err))+' — اتصال اینترنت را بررسی کن و دوباره تلاش کن. بارگیری مدل فقط بار اول لازم است؛ بعد از ذخیره در حافظه نهان مرورگر، دفعات بعد سریع‌تر خواهد بود.');
   }finally{loading=false}
 }
 async function sendMessage(){
