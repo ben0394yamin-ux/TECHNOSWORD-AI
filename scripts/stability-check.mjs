@@ -6,12 +6,12 @@ const config = readFileSync("config.js", "utf8");
 const worker = readFileSync("backend/worker.js", "utf8");
 const schema = readFileSync("backend/schema.sql", "utf8");
 
-const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map((m) => m[1]);
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 assert.deepEqual([...new Set(duplicates)], [], "HTML must not contain duplicate element IDs");
 
 const idSet = new Set(ids);
-const refs = [...html.matchAll(/getElementById\\(["']([^"']+)["']\)/g)].map((m) => m[1]);
+const refs = [...html.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map((m) => m[1]);
 const missingRefs = [...new Set(refs.filter((id) => !idSet.has(id)))];
 assert.deepEqual(missingRefs, [], "Every literal getElementById reference must exist in the page");
 
@@ -27,9 +27,9 @@ for (const id of [
 }
 
 assert.match(html, /role=["']status["']/, "User-facing operation status should be announced accessibly");
-assert.match(html, /catch\\s*\\(err\)/, "The frontend should handle failed operations");
-assert.match(html, /finally\\s*\\{/, "Async UI operations should restore controls in finally blocks");
-assert.match(html, /@huggingface\\/transformers@\\d+\\.\\d+\\.\\d+/, "The model runtime dependency must be version-pinned");
+assert.match(html, /catch\s*\(err\)/, "The frontend should handle failed operations");
+assert.match(html, /finally\s*\{/, "Async UI operations should restore controls in finally blocks");
+assert.match(html, /@huggingface\\/transformers@\d+\.\d+\.\d+/, "The model runtime dependency must be version-pinned");
 assert.match(config, /TECHNOSWORD_API_URL/, "The frontend API configuration key must exist");
 
 for (const route of ["/health", "/api/signup", "/api/login", "/api/logout", "/api/me", "/api/account", "/api/conversations", "/api/image"]) {
