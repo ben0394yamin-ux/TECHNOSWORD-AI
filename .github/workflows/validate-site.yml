@@ -73,6 +73,8 @@ jobs:
               raise SystemExit(f"Missing API route markers: {absent}")
           print("Database schema executes and required API route markers exist.")
           PY
+      - name: Run stability regression checks
+        run: node scripts/stability-check.mjs
       - name: Confirm required project files
         run: |
           test -s index.html
