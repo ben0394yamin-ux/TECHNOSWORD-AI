@@ -49,10 +49,30 @@ jobs:
           inline = [s for s in parser.parts if s.strip()]
           if not inline:
               raise SystemExit("No inline JavaScript found in index.html")
-          Path("/tmp/technosword-inline.js").write_text("\n".join(inline), encoding="utf-8")
+          Path("/tmp/technosword-inline.js").write_text("\\n".join(inline), encoding="utf-8")
           print(f"Extracted {len(inline)} inline script(s)")
           PY
           node --check /tmp/technosword-inline.js
+      - name: Validate database schema and required API routes
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          schema = Path("backend/schema.sql").read_text(encoding="utf-8")
+          db = sqlite3.connect(":memory:")
+          db.executescript(schema)
+          tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          required = {"users", "sessions", "daily_usage", "conversations", "messages", "rate_limits"}
+          missing = required - tables
+          if missing:
+              raise SystemExit(f"Missing database tables: {sorted(missing)}")
+          worker = Path("backend/worker.js").read_text(encoding="utf-8")
+          routes = ["/api/signup", "/api/login", "/api/logout", "/api/me", "/api/account", "/api/conversations", "/api/image"]
+          absent = [route for route in routes if route not in worker]
+          if absent:
+              raise SystemExit(f"Missing API route markers: {absent}")
+          print("Database schema executes and required API route markers exist.")
+          PY
       - name: Confirm required project files
         run: |
           test -s index.html
