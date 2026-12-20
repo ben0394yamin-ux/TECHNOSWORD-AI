@@ -52,7 +52,7 @@ const chatLog=document.getElementById('chatLog');
 const startButton=document.getElementById('startAI');
 const sendButton=document.getElementById('send');
 let generator=null, loading=false, history=[];
-const modelId='onnx-community/Qwen2.5-0.5B-Instruct';
+const modelId='onnx-community/SmolLM2-135M-Instruct';
 function setStatus(message){statusBox.textContent=message}
 function addMessage(role,content){
   const empty=chatLog.querySelector('.chat-empty'); if(empty) empty.remove();
@@ -64,7 +64,7 @@ function addMessage(role,content){
 async function startAI(){
   if(generator||loading)return;
   loading=true;startButton.disabled=true;
-  setStatus('در حال آماده‌سازی نسخه سازگار با گوشی؛ این نسخه از پردازنده معمولی (CPU) استفاده می‌کند و به WebGPU نیاز ندارد…');
+  setStatus('در حال آماده‌سازی مدل بسیار سبک برای گوشی؛ از پردازنده معمولی (CPU) استفاده می‌کند و به WebGPU نیاز ندارد. لطفاً برنامه‌های اضافی را ببند و صفحه را باز نگه دار…');
   try{
     const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
     env.allowLocalModels=false;
@@ -78,12 +78,12 @@ async function startAI(){
         setStatus('در حال بارگیری رایگان روی گوشی: '+percent+'٪ — '+file+'؛ لطفاً صفحه را باز نگه دار.');
       }
     });
-    setStatus('هوش مصنوعی آماده است! مدل روی پردازنده گوشی اجرا می‌شود. حالا ایده‌ات را بنویس.');
+    setStatus('مدل سبک آماده است! این نسخه برای کاهش فشار حافظه گوشی کوچک‌تر شده؛ ممکن است پاسخ‌هایش ساده‌تر باشند. حالا ایده‌ات را بنویس.');
     promptBox.disabled=false;sendButton.disabled=false;startButton.textContent='هوش مصنوعی فعال است';
     promptBox.focus();
   }catch(err){
     generator=null;startButton.disabled=false;
-    setStatus('راه‌اندازی انجام نشد: '+(err?.message||String(err))+' — اینترنت را بررسی کن و فضای خالی کافی داشته باش. این مدل از CPU استفاده می‌کند و نیازی به WebGPU ندارد.');
+    setStatus('راه‌اندازی انجام نشد: '+(err?.message||String(err))+' — اینترنت را بررسی کن و فضای خالی کافی داشته باش. این مدل سبک از CPU استفاده می‌کند و نیازی به WebGPU ندارد. اگر تب دوباره بسته شد، دستگاه احتمالاً توان اجرای مدل محلی را ندارد.');
   }finally{loading=false}
 }
 async function sendMessage(){
@@ -96,7 +96,7 @@ async function sendMessage(){
       {role:'system',content:'تو TECHNOSWORD AI هستی؛ یک دستیار خلاق، صمیمی و دقیق. با کاربر فارسی‌زبان به فارسی پاسخ بده، مگر اینکه زبان دیگری بخواهد. در طراحی شخصیت، بازی، وب‌سایت، کدنویسی، داستان و ایده‌پردازی کمک کن. صادق باش: ادعا نکن که تصویر، ویدئو یا موسیقی را واقعاً ساخته‌ای؛ اگر ابزار تولید در دسترس نیست، خروجی متنی مانند طرح، سناریو یا کد ارائه کن. پاسخ‌ها را روشن و کاربردی نگه دار.'},
       ...history.slice(-8)
     ];
-    const output=await generator(messages,{max_new_tokens:220,do_sample:true,temperature:0.7});
+    const output=await generator(messages,{max_new_tokens:120,do_sample:true,temperature:0.7});
     const generated=output?.[0]?.generated_text;
     let answer=Array.isArray(generated)?(generated.at(-1)?.content||''):String(generated||'');
     if(answer===String(generated)) answer=answer.slice(messages.map(m=>m.content).join('').length).trim()||answer;
