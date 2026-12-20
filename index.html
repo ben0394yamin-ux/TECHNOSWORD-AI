@@ -65,11 +65,29 @@ button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
   <p>هدف این بخش ثبت‌نام رایگان برای دسترسی به ابزارهای تولیدی است؛ هیچ پلن Pro یا پرداخت اجباری در نظر گرفته نشده است.</p>
   <div class="quota-line"><strong>سهمیهٔ هدف: ۱۰۰ عملیات تولید در روز</strong><span>پس از پایان سهمیه، چت متنی همچنان رایگان می‌ماند.</span></div>
   <form class="feature-form" id="accountPreviewForm">
-    <input id="accountName" autocomplete="nickname" placeholder="نام نمایشی" aria-label="نام نمایشی">
-    <input id="accountEmail" type="email" autocomplete="email" placeholder="ایمیل (برای نسخهٔ آینده)" aria-label="ایمیل">
-    <button class="primary" type="submit">بررسی ثبت‌نام رایگان</button>
+    <input id="accountName" autocomplete="username" placeholder="نام کاربری (۳ تا ۲۴ نویسه)" aria-label="نام کاربری" required>
+    <input id="accountPassword" type="password" autocomplete="new-password" minlength="12" placeholder="گذرواژه (حداقل ۱۲ نویسه)" aria-label="گذرواژه" required>
+    <button class="primary" type="submit">ساخت حساب رایگان</button>
+    <button class="secondary" id="accountLogin" type="button">ورود به حساب</button>
+    <button class="secondary" id="accountLogout" type="button" hidden>خروج از حساب</button>
   </form>
-  <div class="feature-note" id="accountStatus" role="status">پیش‌نمایش رابط حساب کاربری است. ثبت‌نام واقعی، تأیید ایمیل/شماره و سهمیهٔ امن هنوز به سرور و پایگاه داده نیاز دارد؛ این فرم رمز عبور نمی‌خواهد و اطلاعات را ذخیره نمی‌کند.</div>
+  <div class="feature-note" id="accountStatus" role="status">اتصال حساب پس از راه‌اندازی backend فعال می‌شود. از گذرواژهٔ منحصربه‌فرد استفاده کن؛ ایمیل یا اطلاعات شخصی لازم نیست.</div>
+  <div class="quota-line" id="accountQuota" aria-live="polite">سهمیهٔ امروز: برای مشاهده وارد حساب شو.</div>
+</section>
+<section class="aparat-panel" id="image-lab">
+  <h2>🖼️ آزمایشگاه تولید واقعی تصویر</h2>
+  <p>پس از اتصال API رایگان، این بخش تصویر را با مدل هوش مصنوعی تولید می‌کند. هر تصویر یک واحد از سهمیهٔ روزانه کم می‌کند.</p>
+  <div class="aparat-row">
+    <input id="imagePrompt" type="text" maxlength="1800" placeholder="توضیح تصویرت را بنویس..." aria-label="توضیح تصویر">
+    <button class="primary" id="generateImage" type="button">تولید تصویر</button>
+  </div>
+  <div class="feature-note" id="imageStatus" role="status">در انتظار راه‌اندازی backend رایگان Cloudflare.</div>
+  <img id="generatedImage" alt="تصویر تولیدشده توسط TECHNOSWORD AI" hidden style="display:none;max-width:100%;height:auto;border-radius:14px;margin-top:14px">
+</section>
+<section class="aparat-panel" id="video-music-lab">
+  <h2>🎬🎵 استودیوی ویدئو و موسیقی</h2>
+  <p>رابط و مسیر توسعه حفظ شده‌اند، اما هنوز موتور رایگان و قابل‌اتکای تولید ویدئو و موسیقی به این سایت متصل نیست. این قسمت تا زمان یافتن سرویس واقعاً رایگان و مجاز، تولید واقعی را ادعا نمی‌کند.</p>
+  <div class="feature-note">ساخت سناریو، متن ترانه و طرح تدوین ممکن است؛ خروجی واقعی MP4 یا آهنگ تولیدشده هنوز فعال نیست.</div>
 </section>
 <section class="aparat-panel" id="aparat">
   <h2>📺 مرکز ویدئوی آپارات</h2>
@@ -91,7 +109,7 @@ button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
   <p id="privacyIntro">همه ابزارهای عمومی سایت برای استفاده در دسترس‌اند؛ اما دسترسی به اطلاعات شخصی کاربران به‌صورت پیش‌فرض خاموش است.</p>
   <ul id="privacyList">
     <li>این نسخه به حافظه گوشی، مخاطبین، پیامک‌ها، عکس‌ها یا فایل‌های دستگاه دسترسی نمی‌گیرد و آن‌ها را اسکن نمی‌کند.</li>
-    <li>دستیار فقط متن‌هایی را پردازش می‌کند که خودت در همین گفت‌وگو وارد می‌کنی. اجرای مدل روی دستگاه و در مرورگر انجام می‌شود؛ پیام‌ها به API هوش مصنوعی ارسال نمی‌شوند.</li>
+    <li>چت متنی فعلی در مرورگر اجرا می‌شود. اگر تولید تصویر را فعال کنی، توضیح تصویر برای ساخت آن به سرویس Cloudflare AI فرستاده می‌شود؛ اطلاعات شخصی وارد نکن.</li>
     <li>برای بارگیری کد و فایل‌های مدل، مرورگر به CDN و مخزن مدل متصل می‌شود. این اتصال برای دریافت نرم‌افزار و وزن‌های مدل است، نه برای خواندن اطلاعات شخصی دستگاه.</li>
     <li>گفت‌وگو در حافظه موقت همین صفحه نگه داشته می‌شود. دکمه «گفت‌وگوی جدید» تاریخچه همین نشست را پاک می‌کند؛ ممکن است فایل‌های مدل در حافظه نهان مرورگر باقی بمانند.</li>
     <li>اگر در آینده قابلیت اتصال حافظه، فایل یا حساب اضافه شود، باید پیش‌فرض خاموش باشد و برای هر نوع دسترسی، اجازه روشن و جداگانه از خود کاربر گرفته شود؛ اجازه هر زمان قابل لغو است.</li>
@@ -99,6 +117,7 @@ button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
   <p id="privacyFooter">این نسخه هنوز قابلیت خواندن حافظه یا فایل‌های شخصی را ندارد؛ بنابراین هیچ دسترسی پنهانی برای فعال‌کردن وجود ندارد.</p>
 </section>
 </main><footer>TECHNOSWORD AI · نسخه آغازین پروژه · ساخته‌شده برای خلاقیت</footer>
+<script src="config.js"></script>
 <script type="module">
 const promptBox=document.getElementById('prompt');
 const statusBox=document.getElementById('status');
@@ -167,7 +186,7 @@ promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.prev
 document.getElementById('clearChat').addEventListener('click',()=>{history=[];chatLog.innerHTML='<div class="chat-empty">گفت‌وگوی تازه آماده است. پیام جدیدت را بنویس.</div>'});
 const copy={fa:['ایده‌هایت را به','واقعیت تبدیل کن','به استودیوی TECHNOSWORD AI خوش آمدی؛ فضای یکپارچه‌ای برای طراحی، ساخت، کدنویسی و خلق دنیاهای تازه.'],en:['Turn your ideas into','reality','Welcome to TECHNOSWORD AI — one creative space for designing, building, coding, and imagining new worlds.'],ar:['حوّل أفكارك إلى','واقع','مرحباً بك في TECHNOSWORD AI، مساحة إبداعية للتصميم والبناء والبرمجة وابتكار عوالم جديدة.'],es:['Convierte tus ideas en','realidad','Bienvenido a TECHNOSWORD AI: un espacio creativo para diseñar, crear, programar e imaginar nuevos mundos.'],fr:['Transforme tes idées en','réalité','Bienvenue dans TECHNOSWORD AI, un espace créatif pour concevoir, créer, coder et imaginer de nouveaux mondes.'],de:['Verwandle Ideen in','Realität','Willkommen bei TECHNOSWORD AI – einem kreativen Ort zum Gestalten, Entwickeln, Programmieren und Erfinden.'],ja:['アイデアを','現実に','TECHNOSWORD AIへようこそ。デザイン、制作、コーディング、新しい世界の創造をひとつの場所で。']};
 document.getElementById('lang').addEventListener('change',e=>{const l=e.target.value,c=copy[l];document.querySelector('.hero h1').innerHTML=c[0]+' <span class="gradient">'+c[1]+'</span>';document.querySelector('.hero p').textContent=c[2];document.documentElement.lang=l;document.documentElement.dir=l==='fa'||l==='ar'?'rtl':'ltr';const privacyCopy={
-fa:['حریم خصوصی: محافظت پیش‌فرض فعال','سپر حریم خصوصی TECHNOSWORD AI','همه ابزارهای عمومی سایت برای استفاده در دسترس‌اند؛ اما دسترسی به اطلاعات شخصی کاربران به‌صورت پیش‌فرض خاموش است.',['این نسخه به حافظه گوشی، مخاطبین، پیامک‌ها، عکس‌ها یا فایل‌های دستگاه دسترسی نمی‌گیرد و آن‌ها را اسکن نمی‌کند.','دستیار فقط متن‌هایی را پردازش می‌کند که خودت در همین گفت‌وگو وارد می‌کنی. اجرای مدل روی دستگاه و در مرورگر انجام می‌شود؛ پیام‌ها به API هوش مصنوعی ارسال نمی‌شوند.','برای بارگیری کد و فایل‌های مدل، مرورگر به CDN و مخزن مدل متصل می‌شود. این اتصال برای دریافت نرم‌افزار و وزن‌های مدل است، نه برای خواندن اطلاعات شخصی دستگاه.','گفت‌وگو در حافظه موقت همین صفحه نگه داشته می‌شود. دکمه «گفت‌وگوی جدید» تاریخچه همین نشست را پاک می‌کند؛ ممکن است فایل‌های مدل در حافظه نهان مرورگر باقی بمانند.','اگر در آینده قابلیت اتصال حافظه، فایل یا حساب اضافه شود، باید پیش‌فرض خاموش باشد و برای هر نوع دسترسی، اجازه روشن و جداگانه از خود کاربر گرفته شود؛ اجازه هر زمان قابل لغو است.'],'این نسخه هنوز قابلیت خواندن حافظه یا فایل‌های شخصی را ندارد؛ بنابراین هیچ دسترسی پنهانی برای فعال‌کردن وجود ندارد.'],
+fa:['حریم خصوصی: محافظت پیش‌فرض فعال','سپر حریم خصوصی TECHNOSWORD AI','همه ابزارهای عمومی سایت برای استفاده در دسترس‌اند؛ اما دسترسی به اطلاعات شخصی کاربران به‌صورت پیش‌فرض خاموش است.',['این نسخه به حافظه گوشی، مخاطبین، پیامک‌ها، عکس‌ها یا فایل‌های دستگاه دسترسی نمی‌گیرد و آن‌ها را اسکن نمی‌کند.','چت متنی فعلی فقط متن واردشده را پردازش می‌کند. تولید تصویر پس از فعال‌سازی، توضیح تصویر را به سرویس Cloudflare AI می‌فرستد؛ اطلاعات شخصی وارد نکن. اجرای مدل روی دستگاه و در مرورگر انجام می‌شود؛ پیام‌ها به API هوش مصنوعی ارسال نمی‌شوند.','برای بارگیری کد و فایل‌های مدل، مرورگر به CDN و مخزن مدل متصل می‌شود. این اتصال برای دریافت نرم‌افزار و وزن‌های مدل است، نه برای خواندن اطلاعات شخصی دستگاه.','گفت‌وگو در حافظه موقت همین صفحه نگه داشته می‌شود. دکمه «گفت‌وگوی جدید» تاریخچه همین نشست را پاک می‌کند؛ ممکن است فایل‌های مدل در حافظه نهان مرورگر باقی بمانند.','اگر در آینده قابلیت اتصال حافظه، فایل یا حساب اضافه شود، باید پیش‌فرض خاموش باشد و برای هر نوع دسترسی، اجازه روشن و جداگانه از خود کاربر گرفته شود؛ اجازه هر زمان قابل لغو است.'],'این نسخه هنوز قابلیت خواندن حافظه یا فایل‌های شخصی را ندارد؛ بنابراین هیچ دسترسی پنهانی برای فعال‌کردن وجود ندارد.'],
 en:['Privacy: default protection is on','TECHNOSWORD AI Privacy Shield','All public tools remain available. Access to personal user data is off by default.',['This version does not access or scan your device storage, contacts, messages, photos, or files.','The assistant processes only text you enter in this chat. The model runs locally in your browser; your prompts are not sent to an AI API.','The browser connects to a CDN and model repository to download the app code and model files. This is for software/model delivery, not for reading personal device data.','Chat history is held temporarily in this page. “New chat” clears this session history; model files may remain in browser cache.','If memory, file, or account connections are added later, they must be off by default and require separate, explicit, revocable consent for each access type.'],'This version cannot read personal memory or files, so there is no hidden access to enable.'],
 ar:['الخصوصية: الحماية الافتراضية مفعّلة','درع الخصوصية TECHNOSWORD AI','جميع الأدوات العامة متاحة؛ لكن الوصول إلى البيانات الشخصية متوقف افتراضياً.',['هذا الإصدار لا يصل إلى ذاكرة الجهاز أو جهات الاتصال أو الرسائل أو الصور أو الملفات ولا يفحصها.','يعالج المساعد النص الذي تدخله في هذه المحادثة فقط. يعمل النموذج محلياً في المتصفح ولا تُرسل رسائلك إلى واجهة API للذكاء الاصطناعي.','يتصل المتصفح بشبكة CDN ومستودع النموذج لتنزيل ملفات البرنامج والنموذج، وليس لقراءة بياناتك الشخصية.','يُحتفظ بسجل المحادثة مؤقتاً في الصفحة. يمسح زر محادثة جديدة سجل هذه الجلسة؛ وقد تبقى ملفات النموذج في ذاكرة التخزين المؤقت للمتصفح.','إذا أضيف ربط للذاكرة أو الملفات أو الحسابات مستقبلاً، فيجب أن يكون معطلاً افتراضياً ويتطلب موافقة صريحة ومنفصلة وقابلة للإلغاء لكل نوع وصول.'],'هذا الإصدار لا يستطيع قراءة الذاكرة أو الملفات الشخصية؛ ولا يوجد وصول مخفي لتفعيله.'],
 es:['Privacidad: protección predeterminada activada','Escudo de privacidad de TECHNOSWORD AI','Todas las herramientas públicas siguen disponibles; el acceso a datos personales está desactivado por defecto.',['Esta versión no accede ni analiza el almacenamiento, contactos, mensajes, fotos o archivos del dispositivo.','El asistente procesa solo el texto que escribes en este chat. El modelo se ejecuta localmente en el navegador; tus mensajes no se envían a una API de IA.','El navegador se conecta a una CDN y al repositorio del modelo para descargar código y archivos del modelo, no para leer datos personales.','El historial se mantiene temporalmente en esta página. «Nuevo chat» borra el historial de esta sesión; los archivos del modelo pueden permanecer en la caché.','Si en el futuro se conectan memoria, archivos o cuentas, deberán estar desactivados por defecto y requerir consentimiento explícito, separado y revocable.'],'Esta versión no puede leer memorias ni archivos personales; no hay acceso oculto que activar.'],
@@ -200,11 +219,75 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
   lang.addEventListener('change',applyKorean);
   if(initial==='ko'){lang.value='ko';lang.dispatchEvent(new Event('change'))}
   else if(initial==='ja'||initial==='fa'||initial==='en'||initial==='ar'||initial==='es'||initial==='fr'||initial==='de'){lang.value=initial;lang.dispatchEvent(new Event('change'))}
-  document.getElementById('accountPreviewForm').addEventListener('submit',e=>{
+  const apiBase=(window.TECHNOSWORD_API_URL||'').replace(/\\/$/,'');
+  let apiToken=sessionStorage.getItem('tsai_token')||'';
+  let activeUser=null;
+  const accountStatus=document.getElementById('accountStatus');
+  const accountQuota=document.getElementById('accountQuota');
+  const imageStatus=document.getElementById('imageStatus');
+  const imageButton=document.getElementById('generateImage');
+  async function api(path,method='GET',payload=null){
+    if(!apiBase) throw new Error('آدرس API هنوز در config.js تنظیم نشده است.');
+    const headers={'Content-Type':'application/json'};
+    if(apiToken) headers.Authorization='Bearer '+apiToken;
+    const response=await fetch(apiBase+path,{method,headers,body:payload?JSON.stringify(payload):undefined});
+    const data=await response.json().catch(()=>({error:'پاسخ سرور قابل‌خواندن نیست.'}));
+    if(!response.ok) throw new Error(data.error||('خطای سرور '+response.status));
+    return data;
+  }
+  function showAccount(data){
+    activeUser=data.user;
+    apiToken=data.token||apiToken;
+    if(data.token) sessionStorage.setItem('tsai_token',data.token);
+    const q=data.quota||{};
+    accountStatus.textContent='وارد شدی: '+(activeUser?.username||'کاربر')+' — حساب رایگان فعال است.';
+    accountQuota.textContent='سهمیهٔ امروز: '+(q.used??0)+' از ۱۰۰ مصرف شده؛ '+(q.remaining??100)+' باقی مانده.';
+    document.getElementById('accountLogout').hidden=false;
+    imageButton.disabled=false;
+  }
+  async function refreshAccount(){
+    if(!apiToken) return;
+    try{const data=await api('/api/me');showAccount({user:data.user,quota:data.quota});}
+    catch(e){apiToken='';sessionStorage.removeItem('tsai_token');accountStatus.textContent=e.message;accountQuota.textContent='برای مشاهده سهمیه وارد حساب شو.';}
+  }
+  document.getElementById('accountPreviewForm').addEventListener('submit',async e=>{
     e.preventDefault();
-    const name=document.getElementById('accountName').value.trim(),email=document.getElementById('accountEmail').value.trim();
-    document.getElementById('accountStatus').textContent=name&&email?'رابط حساب آمادهٔ بررسی است، اما ثبت‌نام واقعی هنوز فعال نشده؛ برای امنیت، هیچ اطلاعاتی ذخیره یا ارسال نشد.':'لطفاً نام نمایشی و ایمیل را برای پیش‌نمایش وارد کن. اطلاعات ذخیره یا ارسال نمی‌شود.';
+    const username=document.getElementById('accountName').value.trim();
+    const password=document.getElementById('accountPassword').value;
+    accountStatus.textContent='در حال ساخت حساب…';
+    try{const data=await api('/api/signup','POST',{username,password});showAccount(data);}
+    catch(err){accountStatus.textContent=err.message;}
   });
+  document.getElementById('accountLogin').addEventListener('click',async()=>{
+    const username=document.getElementById('accountName').value.trim();
+    const password=document.getElementById('accountPassword').value;
+    accountStatus.textContent='در حال ورود…';
+    try{const data=await api('/api/login','POST',{username,password});showAccount(data);}
+    catch(err){accountStatus.textContent=err.message;}
+  });
+  document.getElementById('accountLogout').addEventListener('click',async()=>{
+    try{await api('/api/logout','POST',{});}catch{}
+    apiToken='';activeUser=null;sessionStorage.removeItem('tsai_token');
+    accountStatus.textContent='از حساب خارج شدی.';accountQuota.textContent='برای مشاهده سهمیه وارد حساب شو.';
+    document.getElementById('accountLogout').hidden=true;imageButton.disabled=true;
+  });
+  imageButton.disabled=true;
+  imageButton.addEventListener('click',async()=>{
+    const prompt=document.getElementById('imagePrompt').value.trim();
+    if(!prompt){imageStatus.textContent='اول توضیح تصویر را بنویس.';return;}
+    if(!apiToken){imageStatus.textContent='برای تولید تصویر ابتدا وارد حساب رایگان شو.';return;}
+    imageButton.disabled=true;imageStatus.textContent='در حال تولید تصویر واقعی با مدل هوش مصنوعی…';
+    try{
+      const data=await api('/api/image','POST',{prompt});
+      const img=document.getElementById('generatedImage');
+      img.src=data.image;img.hidden=false;img.style.display='block';
+      imageStatus.textContent='تصویر ساخته شد. '+data.quota.remaining+' واحد از سهمیهٔ امروز باقی مانده.';
+      accountQuota.textContent='سهمیهٔ امروز: '+data.quota.used+' از ۱۰۰ مصرف شده؛ '+data.quota.remaining+' باقی مانده.';
+    }catch(err){imageStatus.textContent=err.message;}
+    finally{imageButton.disabled=!apiToken;}
+  });
+  if(apiBase) refreshAccount();
+  else accountStatus.textContent='کد حساب و تولید تصویر آماده شده، اما تا وقتی Worker رایگان منتشر و نشانی آن در config.js ثبت نشود، این دکمه‌ها به سرور وصل نمی‌شوند.';
   document.getElementById('aparatSearchBtn').addEventListener('click',()=>{
     const q=document.getElementById('aparatSearch').value.trim();if(!q)return;
     window.open('https://www.aparat.com/search?search='+encodeURIComponent(q),'_blank','noopener,noreferrer');
