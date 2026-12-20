@@ -15,6 +15,17 @@ main{max-width:1160px;margin:auto;padding:58px 20px 80px}.hero{text-align:center
 .workspace{margin-top:30px;background:#0e1729;border:1px solid var(--line);border-radius:22px;padding:22px}.workspace h2{margin:0 0 8px}.workspace>p{color:var(--muted);font-size:13px;line-height:1.8}.prompt{width:100%;min-height:112px;resize:vertical;background:#080f1e;border:1px solid #2a3c5e;border-radius:14px;color:var(--text);padding:15px;outline:none;line-height:1.8}.prompt:focus{border-color:var(--cyan)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}.primary{background:linear-gradient(90deg,#35c9ee,#8a78ff);color:#07101f;border:0;border-radius:12px;padding:11px 20px;font-weight:bold;cursor:pointer}.secondary{background:#182640;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer}.notice{margin-top:15px;padding:12px 14px;background:#17233a;border-radius:12px;color:#b9c9e4;font-size:12px;line-height:1.8}
 footer{text-align:center;padding:25px;color:#7385a5;border-top:1px solid #ffffff12;font-size:12px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav a{display:none}}@media(max-width:520px){.grid{grid-template-columns:1fr}header{padding:14px 16px}.hero{padding-top:18px}}
+
+.ai-status{margin:14px 0;padding:13px 15px;border:1px solid #2a4268;background:#101e35;border-radius:12px;color:#c5d6f2;font-size:13px;line-height:1.9;overflow-wrap:anywhere}
+.chat-log{display:flex;flex-direction:column;gap:12px;min-height:110px;max-height:430px;overflow:auto;margin:16px 0;padding:12px;background:#080f1e;border:1px solid #243653;border-radius:14px}
+.chat-empty{color:var(--muted);font-size:13px;line-height:1.9;text-align:center;padding:25px 8px}
+.chat-message{max-width:92%;padding:11px 13px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.9}
+.chat-message.user{align-self:flex-start;background:#193452;border:1px solid #31577c}
+.chat-message.assistant{align-self:flex-end;background:#19233b;border:1px solid #51477c}
+.chat-message .who{display:block;color:var(--cyan);font-size:11px;font-weight:bold;margin-bottom:4px}
+.small-note{color:var(--muted);font-size:11px;align-self:center;line-height:1.8}
+button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:520px){.chat-message{max-width:100%}.chat-log{max-height:360px}}
 </style>
 </head>
 <body>
@@ -32,13 +43,70 @@ footer{text-align:center;padding:25px;color:#7385a5;border-top:1px solid #ffffff
 <article class="tool"><div class="ico">💻</div><h3>دستیار برنامه‌نویسی</h3><p>کمک در نوشتن، توضیح و اصلاح کد.</p></article>
 <article class="tool"><div class="ico">✨</div><h3>آزمایشگاه ایده‌ها</h3><p>ترکیب متن، تصویر و خلاقیت برای پروژه‌های جدید.</p></article>
 </div></section>
-<section class="workspace" id="studio"><h2>میز کار هوشمند</h2><p>ایده یا درخواستت را بنویس تا برای مرحله بعدی پروژه آماده‌اش کنیم.</p><textarea class="prompt" id="prompt" placeholder="مثلاً: یک قهرمان علمی‌تخیلی با زره آبی و شمشیر انرژی طراحی کن..."></textarea><div class="actions"><button class="primary" id="prepare">آماده‌سازی ایده</button><button class="secondary" id="clear">پاک کردن</button></div><div class="notice" id="status" role="status">نسخه آغازین رابط کاربری آماده است. برای تولید واقعی تصویر، ویدئو، موسیقی و اجرای هوش مصنوعی باید سرویس‌ها و APIهای مربوطه به این پروژه متصل شوند.</div></section>
+<section class="workspace" id="studio"><h2>میز کار هوشمند TECHNOSWORD AI</h2><p>دستیار هوشمند رایگان در مرورگر خودت اجرا می‌شود؛ برای شروع، مدل را یک‌بار بارگیری کن.</p><div class="ai-status" id="status" role="status">آماده‌سازی نشده است. برای فعال‌سازی، دکمه زیر را بزن. بارگیری اولیه ممکن است زمان‌بر و حجیم باشد.</div><div class="actions"><button class="primary" id="startAI">فعال‌سازی هوش مصنوعی رایگان</button><button class="secondary" id="clearChat">گفت‌وگوی جدید</button></div><div class="chat-log" id="chatLog" aria-live="polite"><div class="chat-empty">بعد از فعال‌سازی مدل، اینجا می‌توانی با TECHNOSWORD AI گفت‌وگو کنی.</div></div><textarea class="prompt" id="prompt" placeholder="مثلاً: یک شخصیت رباتی با زره آبی و شمشیر انرژی طراحی کن..." disabled></textarea><div class="actions"><button class="primary" id="send" disabled>ارسال پیام</button><span class="small-note">مدل روی دستگاه خودت اجرا می‌شود؛ پیام‌ها به API پولی ارسال نمی‌شوند.</span></div><div class="notice">این نسخه فقط دستیار متنی است. ساخت واقعی تصویر، ویدئو و موسیقی هنوز به ابزارهای جداگانه نیاز دارد. سازگاری به پشتیبانی مرورگر از WebGPU و حافظه دستگاه بستگی دارد.</div></section>
 </main><footer>TECHNOSWORD AI · نسخه آغازین پروژه · ساخته‌شده برای خلاقیت</footer>
-<script>
-const promptBox=document.getElementById('prompt'),statusBox=document.getElementById('status');
-document.getElementById('prepare').addEventListener('click',()=>{const v=promptBox.value.trim();statusBox.textContent=v?'ایده ثبت شد و برای اتصال به موتور هوش مصنوعی آماده است: «'+v+'»':'اول ایده‌ات را در کادر بنویس.'});
-document.getElementById('clear').addEventListener('click',()=>{promptBox.value='';statusBox.textContent='کادر ایده پاک شد.'});
+<script type="module">
+const promptBox=document.getElementById('prompt');
+const statusBox=document.getElementById('status');
+const chatLog=document.getElementById('chatLog');
+const startButton=document.getElementById('startAI');
+const sendButton=document.getElementById('send');
+let engine=null, loading=false, history=[];
+const modelId='Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
+function setStatus(message){statusBox.textContent=message}
+function addMessage(role,content){
+  const empty=chatLog.querySelector('.chat-empty'); if(empty) empty.remove();
+  const item=document.createElement('div'); item.className='chat-message '+role;
+  const who=document.createElement('span'); who.className='who'; who.textContent=role==='user'?'تو':'TECHNOSWORD AI';
+  const body=document.createElement('span'); body.textContent=content;
+  item.append(who,body); chatLog.append(item); chatLog.scrollTop=chatLog.scrollHeight; return body;
+}
+async function startAI(){
+  if(engine||loading)return;
+  if(!('gpu' in navigator)){setStatus('مرورگر فعلی WebGPU را پشتیبانی نمی‌کند. لطفاً آخرین نسخه Chrome را امتحان کن؛ اگر باز هم پشتیبانی نشد، این مدل روی این دستگاه اجرا نمی‌شود.');return}
+  loading=true;startButton.disabled=true;setStatus('در حال بررسی توان گرافیکی دستگاه…');
+  try{
+    const adapter=await navigator.gpu.requestAdapter();
+    if(!adapter) throw new Error('مرورگر نتوانست به پردازنده گرافیکی دسترسی پیدا کند.');
+    setStatus('در حال دریافت موتور هوش مصنوعی و مدل '+modelId+' … بارگیری اول ممکن است چند دقیقه طول بکشد. صفحه را نبند.');
+    const webllm=await import('https://esm.run/@mlc-ai/web-llm');
+    engine=await webllm.CreateMLCEngine(modelId,{
+      initProgressCallback:(p)=>{
+        const percent=p.progress!=null?Math.round(p.progress*100):0;
+        setStatus('در حال آماده‌سازی مدل رایگان: '+percent+'٪ — '+(p.text||'لطفاً صبر کن…'));
+      }
+    });
+    setStatus('هوش مصنوعی آماده است! حالا ایده‌ات را بنویس و ارسال کن.');
+    promptBox.disabled=false;sendButton.disabled=false;startButton.textContent='هوش مصنوعی فعال است';
+    promptBox.focus();
+  }catch(err){
+    engine=null;startButton.disabled=false;
+    setStatus('راه‌اندازی انجام نشد: '+(err?.message||String(err))+' — اینترنت، فضای خالی و پشتیبانی WebGPU را بررسی کن و دوباره تلاش کن.');
+  }finally{loading=false}
+}
+async function sendMessage(){
+  const text=promptBox.value.trim();if(!text||!engine||sendButton.disabled)return;
+  promptBox.value='';history.push({role:'user',content:text});addMessage('user',text);
+  sendButton.disabled=true;promptBox.disabled=true;
+  const answerNode=addMessage('assistant','');
+  try{
+    const messages=[
+      {role:'system',content:'تو TECHNOSWORD AI هستی؛ یک دستیار خلاق، صمیمی و دقیق. با کاربر فارسی‌زبان به فارسی پاسخ بده، مگر اینکه زبان دیگری بخواهد. در طراحی شخصیت، بازی، وب‌سایت، کدنویسی، داستان و ایده‌پردازی کمک کن. صادق باش: ادعا نکن که تصویر، ویدئو یا موسیقی را واقعاً ساخته‌ای؛ اگر ابزار تولید در دسترس نیست، خروجی متنی مانند طرح، سناریو یا کد ارائه کن. پاسخ‌ها را روشن و کاربردی نگه دار.'},
+      ...history.slice(-12)
+    ];
+    const stream=await engine.chat.completions.create({messages,stream:true,temperature:0.7,max_tokens:420});
+    let answer='';
+    for await(const chunk of stream){const part=chunk.choices?.[0]?.delta?.content||'';answer+=part;answerNode.textContent=answer;chatLog.scrollTop=chatLog.scrollHeight}
+    if(!answer)answer='پاسخی دریافت نشد؛ دوباره تلاش کن.';
+    history.push({role:'assistant',content:answer});
+  }catch(err){answerNode.textContent='خطا در پاسخ‌گویی: '+(err?.message||String(err))}
+  finally{sendButton.disabled=false;promptBox.disabled=false;promptBox.focus()}
+}
+startButton.addEventListener('click',startAI);
+sendButton.addEventListener('click',sendMessage);
+promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
+document.getElementById('clearChat').addEventListener('click',()=>{history=[];chatLog.innerHTML='<div class="chat-empty">گفت‌وگوی تازه آماده است. پیام جدیدت را بنویس.</div>'});
 const copy={fa:['ایده‌هایت را به','واقعیت تبدیل کن','به استودیوی TECHNOSWORD AI خوش آمدی؛ فضای یکپارچه‌ای برای طراحی، ساخت، کدنویسی و خلق دنیاهای تازه.'],en:['Turn your ideas into','reality','Welcome to TECHNOSWORD AI — one creative space for designing, building, coding, and imagining new worlds.'],ar:['حوّل أفكارك إلى','واقع','مرحباً بك في TECHNOSWORD AI، مساحة إبداعية للتصميم والبناء والبرمجة وابتكار عوالم جديدة.'],es:['Convierte tus ideas en','realidad','Bienvenido a TECHNOSWORD AI: un espacio creativo para diseñar, crear, programar e imaginar nuevos mundos.'],fr:['Transforme tes idées en','réalité','Bienvenue dans TECHNOSWORD AI, un espace créatif pour concevoir, créer, coder et imaginer de nouveaux mondes.'],de:['Verwandle Ideen in','Realität','Willkommen bei TECHNOSWORD AI – einem kreativen Ort zum Gestalten, Entwickeln, Programmieren und Erfinden.'],ja:['アイデアを','現実に','TECHNOSWORD AIへようこそ。デザイン、制作、コーディング、新しい世界の創造をひとつの場所で。']};
-document.getElementById('lang').addEventListener('change',e=>{const l=e.target.value,c=copy[l];document.querySelector('.hero h1').innerHTML=c[0]+' <span class="gradient">'+c[1]+'</span>';document.querySelector('.hero p').textContent=c[2];document.documentElement.lang=l;document.documentElement.dir=l==='fa'||l==='ar'?'rtl':'ltr';});
+document.getElementById('lang').addEventListener('change',e=>{const l=e.target.value,c=copy[l];document.querySelector('.hero h1').innerHTML=c[0]+' <span class="gradient">'+c[1]+'</span>';document.querySelector('.hero p').textContent=c[2];document.documentElement.lang=l;document.documentElement.dir=l==='fa'||l==='ar'?'rtl':'ltr'});
 </script>
 </body></html>
