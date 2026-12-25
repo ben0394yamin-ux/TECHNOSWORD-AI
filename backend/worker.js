@@ -47,13 +47,13 @@ async function auth(request, env) {
   return row||null;
 }
 function today() { return new Date().toISOString().slice(0,10); }
-async function rateLimited(request,env,key) {
+async function rateLimited(request,env,key,limit=12) {
   const ip=request.headers.get("CF-Connecting-IP")||"unknown";
   const bucket=Math.floor(Date.now()/3600000);
   await env.DB.prepare("DELETE FROM rate_limits WHERE hour_bucket<?").bind(bucket-48).run();
   const digest=await sha(ip+"|"+key+"|"+bucket);
   const row=await env.DB.prepare("INSERT INTO rate_limits(bucket_key,hour_bucket,count) VALUES(?,?,1) ON CONFLICT(bucket_key,hour_bucket) DO UPDATE SET count=count+1 RETURNING count").bind(digest,bucket).first();
-  return (row?.count||0)>12;
+  return (row?.count||0)>limit;
 }
 
 export default {
@@ -62,7 +62,7 @@ export default {
   if (request.method==="OPTIONS") return new Response(null,{status:204,headers});
   const url=new URL(request.url), path=url.pathname.replace(/\/+$/,"")||"/";
   try {
-   if (path==="/health") return json({ok:true,service:"TECHNOSWORD AI API",features:["free-account","daily-generation-quota","chat-history","image-generation"]},200,headers);
+   if (path==="/health") return json({ok:true,service:"TECHNOSWORD AI API",features:["online-chat","free-account","daily-generation-quota","chat-history","image-generation"]},200,headers);
 
    if (path==="/api/signup" && request.method==="POST") {
     if(await rateLimited(request,env,"signup")) return json({error:"تعداد تلاش‌های ثبت‌نام زیاد است؛ یک ساعت دیگر دوباره امتحان کن."},429,headers);
@@ -92,6 +92,30 @@ export default {
     const usage=await env.DB.prepare("SELECT used FROM daily_usage WHERE user_id=? AND day=?").bind(user.id,today()).first();
     const used=usage?.used||0;
     return json({ok:true,token,user:{id:user.id,username:user.username},quota:{limit:100,used,remaining:100-used,day:today()}},200,headers);
+   }
+
+
+   if (path==="/api/chat" && request.method==="POST") {
+    if(await rateLimited(request,env,"chat",40)) return json({error:"محدودیت موقت چت فعال شد؛ کمی بعد دوباره پیام بده."},429,headers);
+    const data=await body(request);
+    const incoming=Array.isArray(data?.messages)?data.messages:[];
+    const messages=incoming
+      .filter(m=>m && ["user","assistant"].includes(m.role) && typeof m.content==="string")
+      .slice(-10)
+      .map(m=>({role:m.role,content:m.content.slice(0,4000)}));
+    if(!messages.length || messages[messages.length-1].role!=="user" ||
+       messages.reduce((n,m)=>n+m.content.length,0)>12000) {
+      return json({error:"پیام چت نامعتبر یا بیش از حد طولانی است."},400,headers);
+    }
+    const system={role:"system",content:"تو TECHNOSWORD AI هستی؛ یک دستیار خلاق، دقیق و ایمن. به زبان کاربر پاسخ بده و برای طراحی، برنامه‌نویسی، داستان و ایده‌پردازی کمک کن. درباره توانایی‌ها صادق باش و ادعا نکن فایل یا رسانه‌ای ساخته‌ای مگر واقعاً ساخته شده باشد. پاسخ‌ها را روشن و کاربردی نگه دار."};
+    const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{
+      messages:[system,...messages],
+      max_tokens:450,
+      temperature:0.65
+    });
+    const answer=String(result?.response||result?.output_text||"").trim();
+    if(!answer) return json({error:"مدل فعلاً پاسخی برنگرداند؛ دوباره تلاش کن."},502,headers);
+    return json({ok:true,answer,model:"glm-4.7-flash"},200,headers);
    }
 
    const user=await auth(request,env);
