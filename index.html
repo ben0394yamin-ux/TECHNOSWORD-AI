@@ -125,7 +125,7 @@ button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
   <p id="privacyFooter">این نسخه هنوز قابلیت خواندن حافظه یا فایل‌های شخصی را ندارد؛ بنابراین هیچ دسترسی پنهانی برای فعال‌کردن وجود ندارد.</p>
 </section>
 </main><footer>TECHNOSWORD AI · نسخه آغازین پروژه · ساخته‌شده برای خلاقیت</footer>
-<script src="config.js?v=20261225-3"></script>
+<script src="config.js?v=20261225-4"></script>
 <script type="module">
 
 const promptBox=document.getElementById('prompt');
@@ -146,9 +146,11 @@ function setChatReady(){
   statusBox.textContent=apiBase?'چت آنلاین آماده است. برای پاسخ‌گویی به اینترنت وصل باش. هیچ مدل هوش مصنوعی روی دستگاه دانلود نمی‌شود.':'نشانی سرور چت تنظیم نشده است.';
   promptBox.disabled=!apiBase; sendButton.disabled=!apiBase;
 }
+let chatBusy=false;
 async function sendMessage(){
   const message=promptBox.value.trim();
-  if(!message||sendButton.disabled)return;
+  if(!message||chatBusy||sendButton.disabled)return;
+  chatBusy=true;
   promptBox.value='';
   history.push({role:'user',content:message});
   addMessage('user',message);
@@ -156,11 +158,11 @@ async function sendMessage(){
   const answerNode=addMessage('assistant','در حال دریافت پاسخ آنلاین…');
   try{
     if(!apiBase) throw new Error('اتصال سرور چت تنظیم نشده است.');
-    const response=await fetch(apiBase+'/api/chat',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-10)})
-    });
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),25000);
+    let response;
+    try{response=await fetch(apiBase+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-10)}),signal:controller.signal});}
+    finally{clearTimeout(timeout);}
     const data=await response.json().catch(()=>({error:'پاسخ سرور قابل‌خواندن نیست.'}));
     if(!response.ok) throw new Error((data.error||('خطای سرور '+response.status))+(data.detail?' — '+data.detail:''));
     const answer=String(data.answer||'پاسخی دریافت نشد.').trim();
@@ -169,9 +171,9 @@ async function sendMessage(){
     document.dispatchEvent(new CustomEvent('tsai:history-updated',{detail:{history}}));
     chatLog.scrollTop=chatLog.scrollHeight;
   }catch(err){
-    answerNode.textContent='خطا در اتصال چت آنلاین: '+(err?.message||String(err));
+    answerNode.textContent=err?.name==='AbortError'?'زمان پاسخ‌گویی سرور تمام شد؛ لطفاً دوباره تلاش کن.':'خطا در اتصال چت آنلاین: '+(err?.message||String(err));
   }finally{
-    sendButton.disabled=false;promptBox.disabled=false;promptBox.focus();
+    chatBusy=false;sendButton.disabled=false;promptBox.disabled=false;promptBox.focus();
   }
 }
 sendButton.addEventListener('click',sendMessage);
@@ -236,12 +238,16 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
   const imageStatus=document.getElementById('imageStatus');
   const imageButton=document.getElementById('generateImage');
   async function api(path,method='GET',payload=null){
-    if(!apiBase) throw new Error('آدرس API هنوز در config.js تنظیم نشده است.');
+    if(!apiBase) throw new Error('نشانی سرور تنظیم نشده است.');
     const headers={'Content-Type':'application/json'};
     if(apiToken) headers.Authorization='Bearer '+apiToken;
-    const response=await fetch(apiBase+path,{method,headers,body:payload?JSON.stringify(payload):undefined});
+    const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),18000);
+    let response;
+    try{response=await fetch(apiBase+path,{method,headers,body:payload?JSON.stringify(payload):undefined,signal:controller.signal});}
+    catch(error){if(error?.name==='AbortError')throw new Error('سرور بیش از ۱۸ ثانیه پاسخ نداد؛ اتصال را بررسی کن و دوباره تلاش کن.');throw new Error('ارتباط با سرور برقرار نشد؛ اینترنت یا فیلترشکن را بررسی کن.');}
+    finally{clearTimeout(timeout);}
     const data=await response.json().catch(()=>({error:'پاسخ سرور قابل‌خواندن نیست.'}));
-    if(!response.ok) throw new Error(data.error||('خطای سرور '+response.status));
+    if(!response.ok) throw new Error((data.error||('خطای سرور '+response.status))+(data.detail?' ('+data.detail+')':''));
     return data;
   }
   async function loadConversationList(){renderConversationList();}
@@ -312,16 +318,20 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
     e.preventDefault();
     const username=document.getElementById('accountName').value.trim();
     const password=document.getElementById('accountPassword').value;
+    const submit=e.submitter; if(submit)submit.disabled=true;
     accountStatus.textContent='در حال ساخت حساب…';
     try{const data=await api('/api/signup','POST',{username,password});showAccount(data);}
-    catch(err){accountStatus.textContent=err.message;}
+    catch(err){accountStatus.textContent='ثبت‌نام انجام نشد: '+err.message;}
+    finally{if(submit)submit.disabled=false;}
   });
   document.getElementById('accountLogin').addEventListener('click',async()=>{
     const username=document.getElementById('accountName').value.trim();
     const password=document.getElementById('accountPassword').value;
+    const button=document.getElementById('accountLogin');button.disabled=true;
     accountStatus.textContent='در حال ورود…';
     try{const data=await api('/api/login','POST',{username,password});showAccount(data);}
-    catch(err){accountStatus.textContent=err.message;}
+    catch(err){accountStatus.textContent='ورود انجام نشد: '+err.message;}
+    finally{button.disabled=false;}
   });
   document.getElementById('accountLogout').addEventListener('click',async()=>{
     try{await api('/api/logout','POST',{});}catch{}
