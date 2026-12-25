@@ -58,14 +58,14 @@ button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
 <article class="tool"><div class="ico">💻</div><h3>دستیار برنامه‌نویسی</h3><p>کمک در نوشتن، توضیح و اصلاح کد.</p></article>
 <article class="tool"><div class="ico">✨</div><h3>آزمایشگاه ایده‌ها</h3><p>ترکیب متن، تصویر و خلاقیت برای پروژه‌های جدید.</p></article>
 </div></section>
-<section class="workspace" id="studio"><h2>میز کار هوشمند TECHNOSWORD AI</h2><p>دستیار هوشمند رایگان در مرورگر خودت اجرا می‌شود؛ برای شروع، مدل را یک‌بار بارگیری کن.</p><div class="ai-status" id="status" role="status">آماده‌سازی نشده است. برای فعال‌سازی، دکمه زیر را بزن. بارگیری اولیه ممکن است زمان‌بر و حجیم باشد.</div><div class="actions"><button class="primary" id="startAI">فعال‌سازی هوش مصنوعی رایگان</button><button class="secondary" id="clearChat">گفت‌وگوی جدید</button></div><div class="chat-log" id="chatLog" aria-live="polite"><div class="chat-empty">بعد از فعال‌سازی مدل، اینجا می‌توانی با TECHNOSWORD AI گفت‌وگو کنی.</div></div>
+<section class="workspace" id="studio"><h2>میز کار هوشمند TECHNOSWORD AI</h2><p>چت آنلاین TECHNOSWORD AI؛ بدون دانلود مدل روی گوشی یا رایانه. برای پاسخ‌گویی به اینترنت وصل باش.</p><div class="ai-status" id="status" role="status">چت آنلاین در حال آماده‌سازی است…</div><div class="actions"><button class="secondary" id="clearChat">گفت‌وگوی جدید</button></div><div class="chat-log" id="chatLog" aria-live="polite"><div class="chat-empty">اینجا می‌توانی با TECHNOSWORD AI گفت‌وگو کنی؛ نیازی به دانلود مدل نیست.</div></div>
 <div class="actions" id="historyControls">
   <button class="secondary" id="saveConversation" type="button">ذخیرهٔ گفت‌وگو در حساب</button>
   <select id="conversationSelect" aria-label="گفت‌وگوهای ذخیره‌شده"><option value="">گفت‌وگوهای ذخیره‌شده</option></select>
   <button class="secondary" id="loadConversation" type="button">بازکردن</button>
   <input id="conversationTitle" placeholder="نام جدید گفت‌وگو" aria-label="نام جدید گفت‌وگو" style="background:#080f1e;border:1px solid #2a3c5e;border-radius:10px;color:var(--text);padding:10px;min-width:160px">
   <button class="secondary" id="renameConversation" type="button">تغییر نام</button>
-</div><textarea class="prompt" id="prompt" placeholder="مثلاً: یک شخصیت رباتی با زره آبی و شمشیر انرژی طراحی کن..." disabled></textarea><div class="actions"><button class="primary" id="send" disabled>ارسال پیام</button><span class="small-note">مدل روی دستگاه خودت اجرا می‌شود؛ پیام‌ها به API پولی ارسال نمی‌شوند.</span></div><div class="notice">این نسخه فقط دستیار متنی است. ساخت واقعی تصویر، ویدئو و موسیقی هنوز به ابزارهای جداگانه نیاز دارد. سازگاری به پشتیبانی مرورگر از WebGPU و حافظه دستگاه بستگی دارد.</div></section>
+</div><textarea class="prompt" id="prompt" placeholder="پیامت را بنویس..."></textarea><div class="actions"><button class="primary" id="send">ارسال پیام</button><span class="small-note">چت از طریق اینترنت و سرور هوش مصنوعی پاسخ می‌دهد.</span></div><div class="notice">این نسخه فقط دستیار متنی است. ساخت واقعی تصویر، ویدئو و موسیقی هنوز به ابزارهای جداگانه نیاز دارد. برای استفاده از چت، اتصال اینترنت لازم است.</div></section>
 
 <section class="account-panel" id="account">
   <h2>حساب رایگان TECHNOSWORD AI</h2>
@@ -117,24 +117,23 @@ button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
   <p id="privacyIntro">همه ابزارهای عمومی سایت برای استفاده در دسترس‌اند؛ اما دسترسی به اطلاعات شخصی کاربران به‌صورت پیش‌فرض خاموش است.</p>
   <ul id="privacyList">
     <li>این نسخه به حافظه گوشی، مخاطبین، پیامک‌ها، عکس‌ها یا فایل‌های دستگاه دسترسی نمی‌گیرد و آن‌ها را اسکن نمی‌کند.</li>
-    <li>چت متنی فعلی در مرورگر اجرا می‌شود. اگر تولید تصویر را فعال کنی، توضیح تصویر برای ساخت آن به سرویس Cloudflare AI فرستاده می‌شود؛ اطلاعات شخصی وارد نکن.</li>
-    <li>برای بارگیری کد و فایل‌های مدل، مرورگر به CDN و مخزن مدل متصل می‌شود. این اتصال برای دریافت نرم‌افزار و وزن‌های مدل است، نه برای خواندن اطلاعات شخصی دستگاه.</li>
+    <li>چت آنلاین است و متن پیام‌ها برای تولید پاسخ به سرویس Cloudflare AI فرستاده می‌شود؛ اطلاعات شخصی وارد نکن.</li>
+    <li>برای چت آنلاین، پیام‌ها به سرور هوش مصنوعی فرستاده می‌شوند؛ هیچ مدل هوش مصنوعی روی دستگاه دانلود نمی‌شود.</li>
     <li>گفت‌وگوها تا وقتی دکمهٔ «ذخیره روی همین دستگاه» را نزنی، فقط در حافظهٔ موقت صفحه هستند. با ذخیره، متن گفت‌وگو در حافظهٔ مرورگر همین دستگاه می‌ماند؛ با پاک‌کردن داده‌های سایت یا مرورگر ممکن است حذف شود و بین دستگاه‌ها همگام نمی‌شود. فضای مرورگر محدود است.</li>
     <li>اگر در آینده قابلیت اتصال حافظه، فایل یا حساب اضافه شود، باید پیش‌فرض خاموش باشد و برای هر نوع دسترسی، اجازه روشن و جداگانه از خود کاربر گرفته شود؛ اجازه هر زمان قابل لغو است.</li>
   </ul>
   <p id="privacyFooter">این نسخه هنوز قابلیت خواندن حافظه یا فایل‌های شخصی را ندارد؛ بنابراین هیچ دسترسی پنهانی برای فعال‌کردن وجود ندارد.</p>
 </section>
 </main><footer>TECHNOSWORD AI · نسخه آغازین پروژه · ساخته‌شده برای خلاقیت</footer>
-<script src="config.js?v=20261225-2"></script>
+<script src="config.js?v=20261225-3"></script>
 <script type="module">
+
 const promptBox=document.getElementById('prompt');
 const statusBox=document.getElementById('status');
 const chatLog=document.getElementById('chatLog');
-const startButton=document.getElementById('startAI');
 const sendButton=document.getElementById('send');
-let generator=null, loading=false, history=[];
-const modelId='onnx-community/SmolLM2-135M-Instruct-ONNX-GQA';
-function setStatus(message){statusBox.textContent=message}
+let history=[];
+const apiBase=String(window.TECHNOSWORD_API_URL||'').replace(/\\/+$/,'');
 function addMessage(role,content){
   const empty=chatLog.querySelector('.chat-empty'); if(empty) empty.remove();
   const item=document.createElement('div'); item.className='chat-message '+role;
@@ -143,67 +142,56 @@ function addMessage(role,content){
   item.append(who,body); chatLog.append(item); chatLog.scrollTop=chatLog.scrollHeight; return body;
 }
 window.TSAI_CHAT={getHistory:()=>history,setHistory:items=>{history=items;},addMessage};
-async function startAI(){
-  if(generator||loading)return;
-  loading=true;startButton.disabled=true;
-  setStatus('در حال آماده‌سازی مدل رایگان TECHNOSWORD AI با پردازنده معمولی (CPU)؛ لطفاً صفحه را باز نگه دار. بارگیری اول ممکن است چند دقیقه طول بکشد…');
-  try{
-    const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
-    env.allowLocalModels=false;
-    env.useBrowserCache=true;
-    env.backends.onnx.wasm.numThreads=2;
-    generator=await pipeline('text-generation',modelId,{
-      device:'wasm',
-      progress_callback:(p)=>{
-        const percent=p.progress!=null?Math.round(p.progress):0;
-        const file=p.file||p.name||'مدل هوش مصنوعی';
-        setStatus('در حال بارگیری رایگان روی رایانه: '+percent+'٪ — '+file+'؛ بارگیری اول ممکن است چند دقیقه طول بکشد.');
-      }
-    });
-    setStatus('هوش مصنوعی رایگان آماده است! حالا می‌توانی پیام بنویسی.');
-    promptBox.disabled=false;sendButton.disabled=false;startButton.textContent='هوش مصنوعی فعال است';
-    promptBox.focus();
-  }catch(err){
-    generator=null;startButton.disabled=false;
-    setStatus('راه‌اندازی انجام نشد: '+(err?.message||String(err))+' — اتصال اینترنت را بررسی کن و دوباره تلاش کن. بارگیری مدل فقط بار اول لازم است؛ بعد از ذخیره در حافظه نهان مرورگر، دفعات بعد سریع‌تر خواهد بود.');
-  }finally{loading=false}
+function setChatReady(){
+  statusBox.textContent=apiBase?'چت آنلاین آماده است. برای پاسخ‌گویی به اینترنت وصل باش. هیچ مدل هوش مصنوعی روی دستگاه دانلود نمی‌شود.':'نشانی سرور چت تنظیم نشده است.';
+  promptBox.disabled=!apiBase; sendButton.disabled=!apiBase;
 }
 async function sendMessage(){
-  const text=promptBox.value.trim();if(!text||!generator||sendButton.disabled)return;
-  promptBox.value='';history.push({role:'user',content:text});addMessage('user',text);
+  const message=promptBox.value.trim();
+  if(!message||sendButton.disabled)return;
+  promptBox.value='';
+  history.push({role:'user',content:message});
+  addMessage('user',message);
   sendButton.disabled=true;promptBox.disabled=true;
-  const answerNode=addMessage('assistant','در حال فکر کردن…');
+  const answerNode=addMessage('assistant','در حال دریافت پاسخ آنلاین…');
   try{
-    const messages=[
-      {role:'system',content:'تو TECHNOSWORD AI هستی؛ یک دستیار خلاق، صمیمی و دقیق. با کاربر فارسی‌زبان به فارسی پاسخ بده، مگر اینکه زبان دیگری بخواهد. در طراحی شخصیت، بازی، وب‌سایت، کدنویسی، داستان و ایده‌پردازی کمک کن. صادق باش: ادعا نکن که تصویر، ویدئو یا موسیقی را واقعاً ساخته‌ای؛ اگر ابزار تولید در دسترس نیست، خروجی متنی مانند طرح، سناریو یا کد ارائه کن. پاسخ‌ها را روشن و کاربردی نگه دار.'},
-      ...history.slice(-8)
-    ];
-    const output=await generator(messages,{max_new_tokens:120,do_sample:true,temperature:0.7});
-    const generated=output?.[0]?.generated_text;
-    let answer=Array.isArray(generated)?(generated.at(-1)?.content||''):String(generated||'');
-    if(answer===String(generated)) answer=answer.slice(messages.map(m=>m.content).join('').length).trim()||answer;
-    answer=answer.trim()||'پاسخی دریافت نشد؛ دوباره تلاش کن.';
+    if(!apiBase) throw new Error('اتصال سرور چت تنظیم نشده است.');
+    const response=await fetch(apiBase+'/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({messages:history.slice(-10)})
+    });
+    const data=await response.json().catch(()=>({error:'پاسخ سرور قابل‌خواندن نیست.'}));
+    if(!response.ok) throw new Error(data.error||('خطای سرور '+response.status));
+    const answer=String(data.answer||'پاسخی دریافت نشد.').trim();
     answerNode.textContent=answer;
     history.push({role:'assistant',content:answer});
-    chatLog.scrollTop=chatLog.scrollHeight;
     document.dispatchEvent(new CustomEvent('tsai:history-updated',{detail:{history}}));
-  }catch(err){answerNode.textContent='خطا در پاسخ‌گویی: '+(err?.message||String(err))}
-  finally{sendButton.disabled=false;promptBox.disabled=false;promptBox.focus()}
+    chatLog.scrollTop=chatLog.scrollHeight;
+  }catch(err){
+    answerNode.textContent='خطا در اتصال چت آنلاین: '+(err?.message||String(err));
+  }finally{
+    sendButton.disabled=false;promptBox.disabled=false;promptBox.focus();
+  }
 }
-startButton.addEventListener('click',startAI);
 sendButton.addEventListener('click',sendMessage);
 promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
-document.getElementById('clearChat').addEventListener('click',()=>{history=[];document.dispatchEvent(new Event('tsai:new-chat'));document.getElementById('conversationSelect').value='';chatLog.innerHTML='<div class="chat-empty">گفت‌وگوی تازه آماده است. پیام جدیدت را بنویس.</div>'});
+document.getElementById('clearChat').addEventListener('click',()=>{
+  history=[];document.dispatchEvent(new Event('tsai:new-chat'));
+  document.getElementById('conversationSelect').value='';
+  chatLog.innerHTML='<div class="chat-empty">گفت‌وگوی تازه آماده است. پیام جدیدت را بنویس.</div>';
+});
+setChatReady();
 const copy={fa:['ایده‌هایت را به','واقعیت تبدیل کن','به استودیوی TECHNOSWORD AI خوش آمدی؛ فضای یکپارچه‌ای برای طراحی، ساخت، کدنویسی و خلق دنیاهای تازه.'],en:['Turn your ideas into','reality','Welcome to TECHNOSWORD AI — one creative space for designing, building, coding, and imagining new worlds.'],ar:['حوّل أفكارك إلى','واقع','مرحباً بك في TECHNOSWORD AI، مساحة إبداعية للتصميم والبناء والبرمجة وابتكار عوالم جديدة.'],es:['Convierte tus ideas en','realidad','Bienvenido a TECHNOSWORD AI: un espacio creativo para diseñar, crear, programar e imaginar nuevos mundos.'],fr:['Transforme tes idées en','réalité','Bienvenue dans TECHNOSWORD AI, un espace créatif pour concevoir, créer, coder et imaginer de nouveaux mondes.'],de:['Verwandle Ideen in','Realität','Willkommen bei TECHNOSWORD AI – einem kreativen Ort zum Gestalten, Entwickeln, Programmieren und Erfinden.'],ja:['アイデアを','現実に','TECHNOSWORD AIへようこそ。デザイン、制作、コーディング、新しい世界の創造をひとつの場所で。']};
 document.getElementById('lang').addEventListener('change',e=>{const l=e.target.value,c=copy[l];document.querySelector('.hero h1').innerHTML=c[0]+' <span class="gradient">'+c[1]+'</span>';document.querySelector('.hero p').textContent=c[2];document.documentElement.lang=l;document.documentElement.dir=l==='fa'||l==='ar'?'rtl':'ltr';const privacyCopy={
-fa:['حریم خصوصی: محافظت پیش‌فرض فعال','سپر حریم خصوصی TECHNOSWORD AI','همه ابزارهای عمومی سایت برای استفاده در دسترس‌اند؛ اما دسترسی به اطلاعات شخصی کاربران به‌صورت پیش‌فرض خاموش است.',['این نسخه به حافظه گوشی، مخاطبین، پیامک‌ها، عکس‌ها یا فایل‌های دستگاه دسترسی نمی‌گیرد و آن‌ها را اسکن نمی‌کند.','چت متنی فعلی در مرورگر اجرا می‌شود. تولید تصویر پس از فعال‌سازی، توضیح تصویر را به سرویس Cloudflare AI می‌فرستد؛ اطلاعات شخصی وارد نکن.','برای بارگیری کد و فایل‌های مدل، مرورگر به CDN و مخزن مدل متصل می‌شود. این اتصال برای دریافت نرم‌افزار و وزن‌های مدل است، نه برای خواندن اطلاعات شخصی دستگاه.','گفت‌وگو در حافظه موقت همین صفحه نگه داشته می‌شود. دکمه «گفت‌وگوی جدید» تاریخچه همین نشست را پاک می‌کند؛ ممکن است فایل‌های مدل در حافظه نهان مرورگر باقی بمانند.','اگر در آینده قابلیت اتصال حافظه، فایل یا حساب اضافه شود، باید پیش‌فرض خاموش باشد و برای هر نوع دسترسی، اجازه روشن و جداگانه از خود کاربر گرفته شود؛ اجازه هر زمان قابل لغو است.'],'این نسخه هنوز قابلیت خواندن حافظه یا فایل‌های شخصی را ندارد؛ بنابراین هیچ دسترسی پنهانی برای فعال‌کردن وجود ندارد.'],
-en:['Privacy: default protection is on','TECHNOSWORD AI Privacy Shield','All public tools remain available. Access to personal user data is off by default.',['This version does not access or scan your device storage, contacts, messages, photos, or files.','The assistant processes only text you enter in this chat. The model runs locally in your browser; your prompts are not sent to an AI API.','The browser connects to a CDN and model repository to download the app code and model files. This is for software/model delivery, not for reading personal device data.','Chat history is held temporarily in this page. “New chat” clears this session history; model files may remain in browser cache.','If memory, file, or account connections are added later, they must be off by default and require separate, explicit, revocable consent for each access type.'],'This version cannot read personal memory or files, so there is no hidden access to enable.'],
-ar:['الخصوصية: الحماية الافتراضية مفعّلة','درع الخصوصية TECHNOSWORD AI','جميع الأدوات العامة متاحة؛ لكن الوصول إلى البيانات الشخصية متوقف افتراضياً.',['هذا الإصدار لا يصل إلى ذاكرة الجهاز أو جهات الاتصال أو الرسائل أو الصور أو الملفات ولا يفحصها.','يعالج المساعد النص الذي تدخله في هذه المحادثة فقط. يعمل النموذج محلياً في المتصفح ولا تُرسل رسائلك إلى واجهة API للذكاء الاصطناعي.','يتصل المتصفح بشبكة CDN ومستودع النموذج لتنزيل ملفات البرنامج والنموذج، وليس لقراءة بياناتك الشخصية.','يُحتفظ بسجل المحادثة مؤقتاً في الصفحة. يمسح زر محادثة جديدة سجل هذه الجلسة؛ وقد تبقى ملفات النموذج في ذاكرة التخزين المؤقت للمتصفح.','إذا أضيف ربط للذاكرة أو الملفات أو الحسابات مستقبلاً، فيجب أن يكون معطلاً افتراضياً ويتطلب موافقة صريحة ومنفصلة وقابلة للإلغاء لكل نوع وصول.'],'هذا الإصدار لا يستطيع قراءة الذاكرة أو الملفات الشخصية؛ ولا يوجد وصول مخفي لتفعيله.'],
-es:['Privacidad: protección predeterminada activada','Escudo de privacidad de TECHNOSWORD AI','Todas las herramientas públicas siguen disponibles; el acceso a datos personales está desactivado por defecto.',['Esta versión no accede ni analiza el almacenamiento, contactos, mensajes, fotos o archivos del dispositivo.','El asistente procesa solo el texto que escribes en este chat. El modelo se ejecuta localmente en el navegador; tus mensajes no se envían a una API de IA.','El navegador se conecta a una CDN y al repositorio del modelo para descargar código y archivos del modelo, no para leer datos personales.','El historial se mantiene temporalmente en esta página. «Nuevo chat» borra el historial de esta sesión; los archivos del modelo pueden permanecer en la caché.','Si en el futuro se conectan memoria, archivos o cuentas, deberán estar desactivados por defecto y requerir consentimiento explícito, separado y revocable.'],'Esta versión no puede leer memorias ni archivos personales; no hay acceso oculto que activar.'],
-fr:['Confidentialité : protection activée par défaut','Bouclier de confidentialité TECHNOSWORD AI','Tous les outils publics restent disponibles ; l’accès aux données personnelles est désactivé par défaut.',['Cette version n’accède pas au stockage, aux contacts, messages, photos ou fichiers de l’appareil et ne les analyse pas.','L’assistant traite uniquement le texte saisi dans cette conversation. Le modèle fonctionne localement dans le navigateur ; les messages ne sont pas envoyés à une API d’IA.','Le navigateur se connecte à un CDN et au dépôt du modèle pour télécharger le code et les fichiers du modèle, pas pour lire les données personnelles.','L’historique est conservé temporairement dans cette page. « Nouvelle conversation » efface l’historique de cette session ; les fichiers du modèle peuvent rester dans le cache.','Si des connexions à la mémoire, aux fichiers ou aux comptes sont ajoutées, elles devront être désactivées par défaut et nécessiter un consentement explicite, séparé et révocable.'],'Cette version ne peut pas lire les mémoires ou fichiers personnels ; aucun accès caché n’est à activer.'],
-de:['Datenschutz: Standardschutz ist aktiv','TECHNOSWORD AI Datenschutzschild','Alle öffentlichen Werkzeuge bleiben verfügbar. Der Zugriff auf persönliche Daten ist standardmäßig deaktiviert.',['Diese Version greift nicht auf Gerätespeicher, Kontakte, Nachrichten, Fotos oder Dateien zu und scannt sie nicht.','Der Assistent verarbeitet nur Text, den du in diesen Chat eingibst. Das Modell läuft lokal im Browser; deine Nachrichten werden nicht an eine KI-API gesendet.','Der Browser verbindet sich mit einem CDN und dem Modell-Repository, um Programmcode und Modelldateien herunterzuladen – nicht zum Auslesen persönlicher Daten.','Der Chatverlauf wird vorübergehend auf dieser Seite gehalten. „Neuer Chat“ löscht den Verlauf dieser Sitzung; Modelldateien können im Browsercache bleiben.','Falls künftig Speicher-, Datei- oder Kontoverbindungen hinzukommen, müssen sie standardmäßig deaktiviert sein und eine separate, ausdrückliche und widerrufbare Zustimmung erfordern.'],'Diese Version kann keine persönlichen Speicher oder Dateien lesen; es gibt keinen versteckten Zugriff zum Aktivieren.'],
-ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシーシールド','すべての公開ツールを利用できます。個人データへのアクセスは初期設定で無効です。',['このバージョンは端末のストレージ、連絡先、メッセージ、写真、ファイルにアクセスしたりスキャンしたりしません。','アシスタントはこのチャットに入力されたテキストだけを処理します。モデルはブラウザー内でローカル実行され、メッセージはAI APIに送信されません。','ブラウザーはコードとモデルファイルのダウンロードのためCDNとモデルリポジトリに接続します。個人データを読むためではありません。','チャット履歴はこのページ内に一時保存されます。「新しいチャット」でこのセッションの履歴を消去できます。モデルファイルはブラウザーのキャッシュに残る場合があります。','将来、メモリ・ファイル・アカウント連携を追加する場合は、初期設定で無効にし、アクセスごとに明確で個別かつ取り消し可能な同意を必要とします。'],'このバージョンは個人のメモリやファイルを読み取れません。有効化すべき隠れたアクセスはありません。']
-};const pc=privacyCopy[l]||privacyCopy.fa;document.getElementById('privacyLabel').textContent=pc[0];document.getElementById('privacyTitle').textContent=pc[1];document.getElementById('privacyIntro').textContent=pc[2];document.getElementById('privacyList').innerHTML='';pc[3].forEach(t=>{const li=document.createElement('li');li.textContent=t;document.getElementById('privacyList').append(li)});document.getElementById('privacyFooter').textContent=pc[4]});
+fa:['حریم خصوصی: محافظت پیش‌فرض فعال','سپر حریم خصوصی TECHNOSWORD AI','متن پیام‌هایی که می‌فرستی برای پاسخ‌گویی به سرور هوش مصنوعی ارسال می‌شود. اطلاعات حساس وارد نکن.',['این نسخه به حافظه گوشی، مخاطبین، پیامک‌ها، عکس‌ها یا فایل‌های دستگاه دسترسی نمی‌گیرد و آن‌ها را اسکن نمی‌کند.','چت آنلاین است؛ پیام‌های همین گفت‌وگو برای تولید پاسخ به سرویس Cloudflare AI فرستاده می‌شوند.','برای چت، مدل هوش مصنوعی روی گوشی یا رایانه دانلود نمی‌شود؛ پردازش روی سرور انجام می‌شود.','گفت‌وگو تا وقتی ذخیره روی همین دستگاه را انتخاب نکنی در حافظه موقت صفحه می‌ماند.','اتصال به اینترنت برای چت لازم است؛ از فرستادن رمزها و اطلاعات شخصی خودداری کن.'],'این نسخه به فایل‌ها یا حافظه شخصی دستگاه دسترسی ندارد.'],
+en:['Privacy: default protection is on','TECHNOSWORD AI Privacy Shield','Messages you send are transmitted to the AI server to generate replies. Do not enter sensitive information.',['This version does not access or scan device storage, contacts, messages, photos, or files.','Chat is online; messages in this conversation are sent to Cloudflare AI to generate replies.','No AI model is downloaded to your phone or computer; processing happens on the server.','Conversations remain temporary unless you choose to save them on this device.','An internet connection is required. Do not send passwords or sensitive personal information.'],'This version cannot access personal files or device storage.'],
+ar:['الخصوصية: الحماية الافتراضية مفعّلة','درع الخصوصية TECHNOSWORD AI','تُرسل الرسائل التي تكتبها إلى خادم الذكاء الاصطناعي لإنشاء الردود. لا تدخل معلومات حساسة.',['هذا الإصدار لا يصل إلى ملفات الجهاز أو جهات الاتصال أو الرسائل أو الصور ولا يفحصها.','المحادثة عبر الإنترنت؛ تُرسل الرسائل إلى Cloudflare AI لإنشاء الردود.','لا يتم تنزيل نموذج ذكاء اصطناعي على جهازك؛ تتم المعالجة على الخادم.','تبقى المحادثات مؤقتة ما لم تختر حفظها على هذا الجهاز.','يلزم اتصال بالإنترنت. لا ترسل كلمات مرور أو معلومات شخصية حساسة.'],'لا يستطيع هذا الإصدار الوصول إلى الملفات الشخصية أو مساحة تخزين الجهاز.'],
+es:['Privacidad: protección predeterminada activada','Escudo de privacidad de TECHNOSWORD AI','Los mensajes se envían al servidor de IA para generar respuestas. No introduzcas información sensible.',['Esta versión no accede ni analiza el almacenamiento, contactos, mensajes, fotos o archivos del dispositivo.','El chat funciona en línea; los mensajes se envían a Cloudflare AI para generar respuestas.','No se descarga ningún modelo de IA en tu dispositivo; el procesamiento ocurre en el servidor.','Las conversaciones son temporales salvo que elijas guardarlas en este dispositivo.','Se necesita conexión a Internet. No envíes contraseñas ni datos personales sensibles.'],'Esta versión no puede acceder a archivos personales ni al almacenamiento del dispositivo.'],
+fr:['Confidentialité : protection activée par défaut','Bouclier de confidentialité TECHNOSWORD AI','Les messages sont envoyés au serveur IA pour générer les réponses. Ne saisis aucune information sensible.',['Cette version n’accède pas au stockage, aux contacts, messages, photos ou fichiers de l’appareil et ne les analyse pas.','Le chat fonctionne en ligne ; les messages sont envoyés à Cloudflare AI pour générer les réponses.','Aucun modèle IA n’est téléchargé sur ton appareil ; le traitement se fait sur le serveur.','Les conversations restent temporaires sauf si tu choisis de les enregistrer sur cet appareil.','Une connexion Internet est nécessaire. N’envoie pas de mots de passe ni de données personnelles sensibles.'],'Cette version ne peut pas accéder aux fichiers personnels ni au stockage de l’appareil.'],
+de:['Datenschutz: Standardschutz ist aktiv','TECHNOSWORD AI Datenschutzschild','Deine Nachrichten werden zur Antwortgenerierung an den KI-Server gesendet. Gib keine sensiblen Daten ein.',['Diese Version greift nicht auf Gerätespeicher, Kontakte, Nachrichten, Fotos oder Dateien zu und scannt sie nicht.','Der Chat läuft online; Nachrichten werden zur Antwortgenerierung an Cloudflare AI gesendet.','Auf dein Gerät wird kein KI-Modell heruntergeladen; die Verarbeitung erfolgt auf dem Server.','Gespräche bleiben temporär, sofern du sie nicht auf diesem Gerät speicherst.','Eine Internetverbindung ist erforderlich. Sende keine Passwörter oder sensiblen persönlichen Daten.'],'Diese Version kann nicht auf persönliche Dateien oder den Gerätespeicher zugreifen.'],
+ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシーシールド','返信を生成するため、入力したメッセージはAIサーバーに送信されます。機密情報を入力しないでください。',['このバージョンは端末のストレージ、連絡先、メッセージ、写真、ファイルにアクセスしたりスキャンしたりしません。','チャットはオンラインで動作し、メッセージは返信生成のためCloudflare AIに送信されます。','AIモデルは端末にダウンロードされず、サーバー上で処理されます。','会話は、この端末への保存を選択しない限り一時的に保持されます。','インターネット接続が必要です。パスワードや機密性の高い個人情報を送信しないでください。'],'このバージョンは個人ファイルや端末ストレージにアクセスできません。']
+;const pc=privacyCopy[l]||privacyCopy.fa;document.getElementById('privacyLabel').textContent=pc[0];document.getElementById('privacyTitle').textContent=pc[1];document.getElementById('privacyIntro').textContent=pc[2];document.getElementById('privacyList').innerHTML='';pc[3].forEach(t=>{const li=document.createElement('li');li.textContent=t;document.getElementById('privacyList').append(li)});document.getElementById('privacyFooter').textContent=pc[4]});
 </script>
 
 <script>
@@ -222,7 +210,7 @@ ja:['プライバシー：標準保護は有効','TECHNOSWORD AI プライバシ
     document.getElementById('privacyTitle').textContent=korean.privacyTitle;
     document.getElementById('privacyIntro').textContent=korean.privacyIntro;
     document.getElementById('privacyList').innerHTML='';
-    ['이 버전은 기기 저장공간, 연락처, 메시지, 사진 또는 파일에 접근하거나 이를 검사하지 않습니다.','도우미는 이 대화에 직접 입력한 텍스트만 처리합니다. 모델은 브라우저에서 로컬로 실행됩니다.','브라우저는 코드와 모델 파일을 다운로드하기 위해 CDN 및 모델 저장소에 연결됩니다.','대화 기록은 현재 페이지에 임시로 보관됩니다. 새 대화 버튼으로 이 세션의 기록을 지울 수 있습니다.','향후 계정이나 파일 연결이 추가되면 기본적으로 비활성화되고 각각 별도의 명시적 동의가 필요합니다.'].forEach(t=>{const li=document.createElement('li');li.textContent=t;document.getElementById('privacyList').append(li)});
+    ['이 버전은 기기 저장공간, 연락처, 메시지, 사진 또는 파일에 접근하거나 이를 검사하지 않습니다.','채팅은 온라인으로 작동하며 답변을 위해 메시지가 AI 서버로 전송됩니다.','기기에 AI 모델을 다운로드하지 않습니다. 처리는 서버에서 수행됩니다.','대화 기록은 현재 페이지에 임시로 보관됩니다. 새 대화 버튼으로 이 세션의 기록을 지울 수 있습니다.','향후 계정이나 파일 연결이 추가되면 기본적으로 비활성화되고 각각 별도의 명시적 동의가 필요합니다.'].forEach(t=>{const li=document.createElement('li');li.textContent=t;document.getElementById('privacyList').append(li)});
     document.getElementById('privacyFooter').textContent=korean.footer;
     document.documentElement.lang='ko';document.documentElement.dir='ltr';
   }
