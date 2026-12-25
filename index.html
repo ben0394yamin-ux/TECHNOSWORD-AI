@@ -162,7 +162,7 @@ async function sendMessage(){
       body:JSON.stringify({messages:history.slice(-10)})
     });
     const data=await response.json().catch(()=>({error:'پاسخ سرور قابل‌خواندن نیست.'}));
-    if(!response.ok) throw new Error(data.error||('خطای سرور '+response.status));
+    if(!response.ok) throw new Error((data.error||('خطای سرور '+response.status))+(data.detail?' — '+data.detail:''));
     const answer=String(data.answer||'پاسخی دریافت نشد.').trim();
     answerNode.textContent=answer;
     history.push({role:'assistant',content:answer});
