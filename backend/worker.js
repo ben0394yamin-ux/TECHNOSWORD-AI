@@ -61,20 +61,27 @@ export default {
   const headers=cors(request,env);
   if (request.method==="OPTIONS") return new Response(null,{status:204,headers});
   const url=new URL(request.url), path=url.pathname.replace(/\/+$/,"")||"/";
+  let stage="routing";
   try {
    if (path==="/health") return json({ok:true,service:"TECHNOSWORD AI API",features:["online-chat","free-account","daily-generation-quota","chat-history","image-generation"]},200,headers);
 
    if (path==="/api/signup" && request.method==="POST") {
+    stage="signup-rate-limit";
     if(await rateLimited(request,env,"signup")) return json({error:"تعداد تلاش‌های ثبت‌نام زیاد است؛ یک ساعت دیگر دوباره امتحان کن."},429,headers);
+    stage="signup-validate";
     const data=await body(request), username=String(data?.username||"").trim(), password=String(data?.password||"");
     if (!data) return json({error:"درخواست نامعتبر یا بیش از حد بزرگ است."},400,headers);
     if (!/^[\p{L}\p{N}_-]{3,24}$/u.test(username)) return json({error:"نام کاربری باید ۳ تا ۲۴ نویسه و فقط شامل حروف، عدد، _ یا - باشد."},400,headers);
     if (password.length<12 || password.length>128) return json({error:"گذرواژه باید حداقل ۱۲ نویسه داشته باشد."},400,headers);
+    stage="signup-password-hash";
     const id=randomId(16), salt=randomId(16), hash=await passwordHash(password,salt);
+    stage="signup-user-lookup";
     const existing=await env.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
     if(existing) return json({error:"این نام کاربری قبلاً ثبت شده است."},409,headers);
+    stage="signup-user-insert";
     try { await env.DB.prepare("INSERT INTO users(id,username,password_hash,password_salt) VALUES(?,?,?,?)").bind(id,username,hash,salt).run(); }
     catch(error) { return json({error:"ساخت حساب به‌دلیل خطای پایگاه داده انجام نشد. لطفاً بعداً دوباره تلاش کن.",detail:String(error?.message||error)},500,headers); }
+    stage="signup-session-create";
     const token=randomId(32), expiry=Math.floor(Date.now()/1000)+7*DAY;
     await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)").bind(await sha(token),id,expiry).run();
     return json({ok:true,token,user:{id,username},quota:{limit:100,used:0,remaining:100,day:today()}},201,headers);
@@ -96,7 +103,9 @@ export default {
 
 
    if (path==="/api/chat" && request.method==="POST") {
+    stage="chat-rate-limit";
     if(await rateLimited(request,env,"chat",40)) return json({error:"محدودیت موقت چت فعال شد؛ کمی بعد دوباره پیام بده."},429,headers);
+    stage="chat-validate";
     const data=await body(request);
     const incoming=Array.isArray(data?.messages)?data.messages:[];
     const messages=incoming
@@ -108,6 +117,7 @@ export default {
       return json({error:"پیام چت نامعتبر یا بیش از حد طولانی است."},400,headers);
     }
     const system={role:"system",content:"تو TECHNOSWORD AI هستی؛ یک دستیار خلاق، دقیق و ایمن. به زبان کاربر پاسخ بده و برای طراحی، برنامه‌نویسی، داستان و ایده‌پردازی کمک کن. درباره توانایی‌ها صادق باش و ادعا نکن فایل یا رسانه‌ای ساخته‌ای مگر واقعاً ساخته شده باشد. پاسخ‌ها را روشن و کاربردی نگه دار."};
+    stage="chat-model-inference";
     const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{
       messages:[system,...messages],
       max_tokens:450,
@@ -186,7 +196,8 @@ export default {
    }
    return json({error:"مسیر پیدا نشد."},404,headers);
   } catch(error) {
-   return json({error:"خطای داخلی سرویس.",detail:String(error?.message||error)},500,headers);
+   console.error("TECHNOSWORD API failure",stage,error);
+   return json({error:"خطای داخلی سرویس.",stage,detail:String(error?.message||error)},500,headers);
   }
  }
 };
