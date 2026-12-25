@@ -8,7 +8,7 @@ binding = "AI"
 [[d1_databases]]
 binding = "DB"
 database_name = "technosword-ai"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "0cab5b43-f01f-456e-829a-2f3362d3fea5"
 
 [vars]
 ALLOWED_ORIGIN = "https://ben0394yamin-ux.github.io"
